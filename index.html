@@ -1,46 +1,1701 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard Tracing TB CKG</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#263b40;font:15px system-ui,sans-serif}header{background:#267b84;color:white;padding:24px 30px}h1{margin:0 0 6px;font-size:26px}h2{font-size:18px;margin:0 0 15px}small{color:#63777b}header small{color:#e4f5f5}.layout{display:grid;grid-template-columns:245px 1fr;gap:18px;padding:20px}aside,section,.kpi{background:white;border:1px solid #dce5e5;border-radius:12px;padding:18px}aside{align-self:start}label{display:block;font-weight:600;margin:16px 0 5px}select,button{width:100%;padding:10px;border:1px solid #c9d7d8;border-radius:7px;background:white;color:inherit;font:inherit}button{cursor:pointer;background:#267b84;color:white;margin-top:12px}main{min-width:0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:15px}.kpi b{display:block;font-size:26px;color:#267b84;margin:8px 0}.panels{display:grid;grid-template-columns:1fr 1fr;gap:15px}section{margin-bottom:15px;min-width:0}.bar{height:12px;background:#e6eeee;border-radius:4px;overflow:hidden;margin:5px 0 13px}.bar i{display:block;height:100%;background:#16af98}.line{display:flex;justify-content:space-between;gap:8px;font-size:13px}.scroll{overflow:auto;max-height:440px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{text-align:right;padding:10px;border-bottom:1px solid #e5ecec}td:first-child,th:first-child{text-align:left}th{position:sticky;top:0;background:#e8f4f3}#status{padding:12px;color:#a34b20}#map{height:340px} @media(max-width:800px){.layout,.panels{grid-template-columns:1fr}}
-</style><script src="https://www.gstatic.com/charts/loader.js"></script></head><body><header><h1>Dashboard Tracing TB Terintegrasi CKG</h1><small id="date">Memuat data…</small></header><div class="layout"><aside><h2>Filter data</h2><label for="province">Provinsi</label><select id="province"></select><label for="district">Kabupaten/Kota</label><select id="district"></select><label for="group">Populasi</label><select id="group"><option value="c">Kontak serumah dan erat</option><option value="r">Populasi berisiko</option></select><label for="metric">Indikator peta / peringkat</label><select id="metric"></select><button id="download">Unduh CSV</button><button id="refresh">Muat ulang data</button><p><small>Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</small></p></aside><main><div id="status"></div><div class="cards" id="cards"></div><div class="panels"><section><h2>Distribusi geografis</h2><div id="map">Memuat peta…</div><small>Peta provinsi; batas wilayah mengikuti Google GeoChart. Pilih provinsi melalui filter untuk rincian kabupaten/kota.</small></section><section><h2>Alur penemuan kasus</h2><div id="cascade"></div><small>Rontgen dan TPT adalah indikator paralel, bukan tahapan berurutan.</small></section></div><div class="panels"><section><h2>Peringkat wilayah</h2><div class="scroll" id="ranking"></div></section><section><h2>Capaian target tracing</h2><div id="target"></div><small>Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.</small></section></div><section><h2>Rincian wilayah</h2><div class="scroll" id="table"></div></section></main></div><script>
-let db,ready=false,exportRows=[];const $=id=>document.getElementById(id),fmt=x=>x==null?'–':new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(x),pct=(a,b)=>a==null||!b?null:100*a/b,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defs={c:{labels:['Kasus indeks','Kontak ditracing','Rontgen toraks','Terduga TB','Diagnosis TB','Sakit TB','Memulai TPT'],trace:1,x:2,s:3,dx:4,tb:5,tpt:6},r:{labels:['Populasi ditracing','Riwayat kontak TB','Rontgen toraks','Terduga TB','Diagnosis TCM','Diagnosis TB','Sakit TB','Mendapat TPT'],trace:0,x:2,s:3,dx:5,tb:6,tpt:7}};
-const codes={ACEH:'AC',SUMUT:'SU',SUMBAR:'SB',RIAU:'RI',KEPRI:'KR',JAMBI:'JA',SUMSEL:'SS',BABEL:'BB',BENGKULU:'BE',LAMPUNG:'LA','DKI JAKARTA':'JK',JABAR:'JB',JATENG:'JT',DIY:'YO',JATIM:'JI',BANTEN:'BT',BALI:'BA',NTB:'NB',NTT:'NT',KALBAR:'KB',KALTENG:'KT',KALSEL:'KS',KALTIM:'KI',KALTARA:'KU',SULUT:'SA',SULTENG:'ST',SULSEL:'SN',SULTRA:'SG',GORONTALO:'GO',SULBAR:'SR',MALUKU:'MA',MALUT:'MU',PAPUA:'PA','PAPUA BARAT':'PB','PAPUA TENGAH':'PT','PAPUA SELATAN':'PS','PAPUA PEGUNUNGAN':'PE','PAPUA BARAT DAYA':'PD'};
-function options(el,items,all){el.innerHTML='';if(all)el.add(new Option(all,''));items.forEach(x=>el.add(new Option(x,x)))}
-function setup(d){db=d;$('date').textContent=d.date;options($('province'),[...new Set(d.data.map(x=>x.p))].sort(),'Indonesia');districts();metrics();render();}
-function districts(){options($('district'),[...new Set(db.data.filter(x=>!$('province').value||x.p===$('province').value).map(x=>x.d))].sort(),'Semua kabupaten/kota');$('district').disabled=!$('province').value;}
-function metrics(){const f=defs[$('group').value];options($('metric'),[...f.labels,'Yield TB (%)','Proporsi terduga (%)','Proporsi sakit TB di antara terduga (%)']);$('metric').selectedIndex=f.trace;}
-function aggregate(rows,g){return defs[g].labels.map((_,i)=>rows.some(r=>r[g][i]==null)?null:rows.reduce((s,r)=>s+r[g][i],0));}
-function values(a,f){return [...a,pct(a[f.tb],a[f.trace]),pct(a[f.s],a[f.trace]),pct(a[f.tb],a[f.s])];}
-function groupRows(rows,key,g){const m=new Map();rows.forEach(r=>{const k=r[key];if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return [...m].map(([name,rs])=>({name,a:aggregate(rs,g)}));}
-function bars(items,max){return items.map(x=>`<div class="line"><span>${esc(x.name)}</span><b>${fmt(x.v)}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,(x.v||0)/(max||1)*100))}%"></i></div>`).join('');}
-function render(){if(!db)return;const p=$('province').value,d=$('district').value,g=$('group').value,f=defs[g],mi=$('metric').selectedIndex,rows=db.data.filter(r=>(!p||r.p===p)&&(!d||r.d===d)),a=aggregate(rows,g),v=values(a,f),labels=[...f.labels,'Yield TB (%)','Proporsi terduga (%)','Proporsi sakit TB di antara terduga (%)'];$('status').textContent=`${rows.length} kabupaten/kota • ${p||'Indonesia'}${d?' / '+d:''}`;
-$('cards').innerHTML=[f.trace,f.x,f.s,f.dx,f.tb,f.tpt,f.labels.length].map(i=>`<div class="kpi"><small>${esc(labels[i])}</small><b>${fmt(v[i])}${i===f.labels.length&&v[i]!=null?'%':''}</b></div>`).join('');
-$('cascade').innerHTML=bars([f.trace,f.s,f.dx,f.tb].map(i=>({name:f.labels[i],v:a[i]})),a[f.trace]);
-const grouped=groupRows(rows,p?'d':'p',g).map(x=>({name:x.name,v:values(x.a,f)[mi]})).sort((a,b)=>(b.v??-1)-(a.v??-1));$('ranking').innerHTML=bars(grouped,Math.max(1,...grouped.map(x=>x.v||0)));
-const ts=db.targets.filter(x=>!p||x.p===p),sum=k=>ts.some(x=>x[k]==null)?null:ts.reduce((s,x)=>s+x[k],0),t=sum('t'),act=sum('a');$('target').innerHTML=d?'Target kabupaten/kota tidak tersedia.':`<div class="line"><span>Target lokus</span><b>${fmt(sum('l'))}</b></div><p>Target orang: <b>${fmt(t)}</b><br>Realisasi: <b>${fmt(act)}</b></p><h2>${fmt(pct(act,t))}%</h2>${bars([{name:'Capaian terhadap target',v:act}],t)}`;
-exportRows=[['Provinsi','Kabupaten/Kota',...labels],...rows.map(r=>[r.p,r.d,...values(r[g],f)])];$('table').innerHTML='<table><thead><tr>'+exportRows[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+exportRows.slice(1).map(r=>'<tr>'+r.map((x,i)=>'<td>'+esc(i<2?x:fmt(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-if(ready){try{const mapRows=groupRows(rows,'p',g).filter(x=>codes[x.name]&&values(x.a,f)[mi]!=null);const dt=google.visualization.arrayToDataTable([['Province',labels[mi]],...mapRows.map(x=>['ID-'+codes[x.name],values(x.a,f)[mi]])]);new google.visualization.GeoChart($('map')).draw(dt,{region:'ID',resolution:'provinces',colorAxis:{colors:['#dff3ef','#267b84']},backgroundColor:'#fff',legend:{textStyle:{fontSize:11}}});}catch(e){$('map').textContent='Peta tidak tersedia; gunakan peringkat wilayah.';}}
+
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Dashboard Tracing TB CKG</title>
+
+<style>
+* {
+  box-sizing: border-box;
 }
-const API_URL = 'https://script.google.com/macros/s/AKfycby-K0xaIFCQtK-YLdkROMZ-k_v51aLFo5f3Y0N7mptFzoLC7e-2xv_mpILc1NfYPnk2/exec';
-async function load(){
- const button=$('refresh'); button.disabled=true;
- $('status').textContent='Memuat data terbaru dari Google Sheets…';
- try {
-  const response=await fetch(API_URL,{cache:'no-store',redirect:'follow'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  const data=await response.json();
-  if(data.success===false)throw new Error(data.error||'API error');
-  if(!Array.isArray(data.data)||!data.data.length||!Array.isArray(data.targets)||!data.data.every(r=>typeof r.p==='string'&&typeof r.d==='string'&&Array.isArray(r.c)&&r.c.length===7&&Array.isArray(r.r)&&r.r.length===8))throw new Error('Format data tidak valid');
-  const p=$('province').value,d=$('district').value,m=$('metric').value;
-  setup(data);
-  if([...$('province').options].some(o=>o.value===p))$('province').value=p;
+
+body {
+  margin: 0;
+  background: #f3f6f6;
+  color: #263b40;
+  font: 15px system-ui, sans-serif;
+}
+
+header {
+  background: #267b84;
+  color: white;
+  padding: 24px 30px;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 0 0 15px;
+}
+
+small {
+  color: #63777b;
+}
+
+header small {
+  color: #e4f5f5;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 245px 1fr;
+  gap: 18px;
+  padding: 20px;
+}
+
+aside,
+section,
+.kpi {
+  background: white;
+  border: 1px solid #dce5e5;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+aside {
+  align-self: start;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 16px 0 5px;
+}
+
+select,
+button {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #c9d7d8;
+  border-radius: 7px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: #267b84;
+  color: white;
+  margin-top: 12px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+main {
+  min-width: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(145px, 1fr)
+  );
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.kpi b {
+  display: block;
+  font-size: 26px;
+  color: #267b84;
+  margin: 8px 0;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+section {
+  margin-bottom: 15px;
+  min-width: 0;
+}
+
+.bar {
+  height: 12px;
+  background: #e6eeee;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 5px 0 13px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: #16af98;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.scroll {
+  overflow: auto;
+  max-height: 440px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+td,
+th {
+  text-align: right;
+  padding: 10px;
+  border-bottom: 1px solid #e5ecec;
+}
+
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: #e8f4f3;
+}
+
+#status {
+  padding: 12px;
+  color: #a34b20;
+}
+
+#map {
+  height: 340px;
+}
+
+@media (max-width: 800px) {
+  .layout,
+  .panels {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<header>
+  <h1>Dashboard Tracing TB Terintegrasi CKG</h1>
+  <small id="date">Memuat data…</small>
+</header>
+
+<div class="layout">
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside>
+
+  <h2>Filter data</h2>
+
+  <label for="province">Provinsi</label>
+  <select id="province"></select>
+
+  <label for="district">Kabupaten/Kota</label>
+  <select id="district"></select>
+
+  <label for="group">Populasi</label>
+
+  <select id="group">
+
+    <option value="t">
+      Total (Kontak + Populasi Berisiko)
+    </option>
+
+    <option value="c">
+      Kontak serumah dan erat
+    </option>
+
+    <option value="r">
+      Populasi berisiko
+    </option>
+
+  </select>
+
+  <label for="metric">
+    Indikator peta / peringkat
+  </label>
+
+  <select id="metric"></select>
+
+  <button id="download">
+    Unduh CSV
+  </button>
+
+  <button id="refresh">
+    Muat ulang data
+  </button>
+
+  <p>
+    <small>
+      Rasio dihitung dari jumlah pembilang
+      dan penyebut. Target tersedia pada
+      tingkat provinsi.
+    </small>
+  </p>
+
+</aside>
+
+<!-- ================= MAIN DASHBOARD ================= -->
+
+<main>
+
+  <div id="status"></div>
+
+  <!-- KPI CARDS -->
+
+  <div class="cards" id="cards"></div>
+
+  <!-- MAP AND CASCADE -->
+
+  <div class="panels">
+
+    <section>
+
+      <h2>Distribusi geografis</h2>
+
+      <div id="map">
+        Memuat peta…
+      </div>
+
+      <small>
+        Peta provinsi; batas wilayah mengikuti
+        Google GeoChart. Pilih provinsi melalui
+        filter untuk rincian kabupaten/kota.
+      </small>
+
+    </section>
+
+    <section>
+
+      <h2>Alur penemuan kasus</h2>
+
+      <div id="cascade"></div>
+
+      <small>
+        Rontgen dan TPT adalah indikator paralel,
+        bukan tahapan berurutan.
+      </small>
+
+    </section>
+
+  </div>
+
+  <!-- RANKING AND TARGET -->
+
+  <div class="panels">
+
+    <section>
+
+      <h2>Peringkat wilayah</h2>
+
+      <div class="scroll" id="ranking"></div>
+
+    </section>
+
+    <section>
+
+      <h2>Capaian target tracing</h2>
+
+      <div id="target"></div>
+
+      <small>
+        Sumber: Capaian Lokus; seluruh populasi
+        sesuai definisi sumber.
+      </small>
+
+    </section>
+
+  </div>
+
+  <!-- DATA TABLE -->
+
+  <section>
+
+    <h2>Rincian wilayah</h2>
+
+    <div class="scroll" id="table"></div>
+
+  </section>
+
+</main>
+
+</div>
+
+<script>
+
+// ==================================================
+// GOOGLE APPS SCRIPT API
+// ==================================================
+
+const API_URL =
+  'https://script.google.com/macros/s/AKfycby-K0xaIFCQtK-YLdkROMZ-k_v51aLFo5f3Y0N7mptFzoLC7e-2xv_mpILc1NfYPnk2/exec';
+
+
+// ==================================================
+// GLOBAL VARIABLES
+// ==================================================
+
+let db;
+
+let ready = false;
+
+let exportRows = [];
+
+
+// ==================================================
+// HELPER FUNCTIONS
+// ==================================================
+
+const $ = id => document.getElementById(id);
+
+const fmt = x =>
+  x == null
+    ? '–'
+    : new Intl.NumberFormat('id-ID', {
+        maximumFractionDigits: 2
+      }).format(x);
+
+const pct = (a, b) =>
+  a == null || !b
+    ? null
+    : 100 * a / b;
+
+const esc = s =>
+  String(s).replace(
+    /[&<>"']/g,
+    c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c])
+  );
+
+
+// ==================================================
+// INDICATOR DEFINITIONS
+// ==================================================
+
+const defs = {
+
+  // KONTAK SERUMAH DAN KONTAK ERAT
+
+  c: {
+
+    labels: [
+      'Kasus indeks',
+      'Kontak ditracing',
+      'Rontgen toraks',
+      'Terduga TB',
+      'Diagnosis TB',
+      'Sakit TB',
+      'Memulai TPT'
+    ],
+
+    trace: 1,
+    x: 2,
+    s: 3,
+    dx: 4,
+    tb: 5,
+    tpt: 6
+
+  },
+
+  // POPULASI BERISIKO
+
+  r: {
+
+    labels: [
+      'Populasi ditracing',
+      'Riwayat kontak TB',
+      'Rontgen toraks',
+      'Terduga TB',
+      'Diagnosis TCM',
+      'Diagnosis TB',
+      'Sakit TB',
+      'Mendapat TPT'
+    ],
+
+    trace: 0,
+    x: 2,
+    s: 3,
+    dx: 5,
+    tb: 6,
+    tpt: 7
+
+  },
+
+  // TOTAL: KONTAK + POPULASI BERISIKO
+
+  t: {
+
+    labels: [
+      'Total dilakukan tracing',
+      'Total rontgen toraks',
+      'Total terduga TB',
+      'Total diperiksa diagnosis TB',
+      'Total sakit TB',
+      'Total mendapat/memulai TPT'
+    ],
+
+    trace: 0,
+    x: 1,
+    s: 2,
+    dx: 3,
+    tb: 4,
+    tpt: 5
+
+  }
+
+};
+
+
+// ==================================================
+// PROVINCE CODES FOR GOOGLE GEOCHART
+// ==================================================
+
+const codes = {
+
+  ACEH: 'AC',
+  SUMUT: 'SU',
+  SUMBAR: 'SB',
+  RIAU: 'RI',
+  KEPRI: 'KR',
+  JAMBI: 'JA',
+  SUMSEL: 'SS',
+  BABEL: 'BB',
+  BENGKULU: 'BE',
+  LAMPUNG: 'LA',
+
+  'DKI JAKARTA': 'JK',
+
+  JABAR: 'JB',
+  JATENG: 'JT',
+  DIY: 'YO',
+  JATIM: 'JI',
+  BANTEN: 'BT',
+
+  BALI: 'BA',
+  NTB: 'NB',
+  NTT: 'NT',
+
+  KALBAR: 'KB',
+  KALTENG: 'KT',
+  KALSEL: 'KS',
+  KALTIM: 'KI',
+  KALTARA: 'KU',
+
+  SULUT: 'SA',
+  SULTENG: 'ST',
+  SULSEL: 'SN',
+  SULTRA: 'SG',
+  GORONTALO: 'GO',
+  SULBAR: 'SR',
+
+  MALUKU: 'MA',
+  MALUT: 'MU',
+
+  PAPUA: 'PA',
+  'PAPUA BARAT': 'PB',
+  'PAPUA TENGAH': 'PT',
+  'PAPUA SELATAN': 'PS',
+  'PAPUA PEGUNUNGAN': 'PE',
+  'PAPUA BARAT DAYA': 'PD'
+
+};
+
+
+// ==================================================
+// CALCULATE TOTAL POPULATION
+// ==================================================
+
+function addValues(a, b) {
+
+  // Preserve missing values
+
+  if (a == null || b == null) {
+    return null;
+  }
+
+  const x = Number(a);
+  const y = Number(b);
+
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y)
+  ) {
+    return null;
+  }
+
+  return x + y;
+
+}
+
+
+function calculateTotal(row) {
+
+  return [
+
+    // Total dilakukan tracing
+
+    addValues(
+      row.c[1],
+      row.r[0]
+    ),
+
+    // Total rontgen toraks
+
+    addValues(
+      row.c[2],
+      row.r[2]
+    ),
+
+    // Total terduga TB
+
+    addValues(
+      row.c[3],
+      row.r[3]
+    ),
+
+    // Total diperiksa diagnosis TB
+
+    addValues(
+      row.c[4],
+      row.r[5]
+    ),
+
+    // Total sakit TB
+
+    addValues(
+      row.c[5],
+      row.r[6]
+    ),
+
+    // Total mendapat/memulai TPT
+
+    addValues(
+      row.c[6],
+      row.r[7]
+    )
+
+  ];
+
+}
+
+
+// ==================================================
+// DROPDOWN OPTIONS
+// ==================================================
+
+function options(el, items, all) {
+
+  el.innerHTML = '';
+
+  if (all) {
+    el.add(new Option(all, ''));
+  }
+
+  items.forEach(x => {
+    el.add(new Option(x, x));
+  });
+
+}
+
+
+// ==================================================
+// INITIAL DASHBOARD SETUP
+// ==================================================
+
+function setup(d) {
+
+  // Generate combined population for every district
+
+  d.data = d.data.map(row => ({
+
+    ...row,
+
+    t: calculateTotal(row)
+
+  }));
+
+  db = d;
+
+  $('date').textContent = d.date;
+
+  options(
+
+    $('province'),
+
+    [
+      ...new Set(
+        d.data.map(x => x.p)
+      )
+    ].sort(),
+
+    'Indonesia'
+
+  );
+
   districts();
-  if([...$('district').options].some(o=>o.value===d))$('district').value=d;
-  if([...$('metric').options].some(o=>o.value===m))$('metric').value=m;
+
+  metrics();
+
   render();
-  $('status').textContent+=' • Data Google Sheets berhasil dimuat';
- }catch(e){$('status').textContent='Gagal memuat data: '+e.message+(db?' • Menampilkan data terakhir yang berhasil dimuat.':' • Periksa akses API dan koneksi internet.');console.error(e);}
- finally{button.disabled=false;}
+
 }
-$('province').onchange=()=>{districts();render()};$('district').onchange=render;$('group').onchange=()=>{metrics();render()};$('metric').onchange=render;$('refresh').onclick=load;$('download').onclick=()=>{const csv=exportRows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='tracing-tb.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-if(window.google?.charts){google.charts.load('current',{packages:['geochart']});google.charts.setOnLoadCallback(()=>{ready=true;render()});}else{$('map').textContent='Peta memerlukan koneksi internet.'}setTimeout(()=>{if(!ready)$('map').textContent='Peta tidak tersedia; gunakan peringkat wilayah.'},12000);load();
-</script></body></html>
+
+
+// ==================================================
+// DISTRICT FILTER
+// ==================================================
+
+function districts() {
+
+  if (!db) return;
+
+  const selectedProvince =
+    $('province').value;
+
+  const districtList = [
+
+    ...new Set(
+
+      db.data
+
+        .filter(x =>
+          !selectedProvince ||
+          x.p === selectedProvince
+        )
+
+        .map(x => x.d)
+
+    )
+
+  ].sort();
+
+  options(
+
+    $('district'),
+
+    districtList,
+
+    'Semua kabupaten/kota'
+
+  );
+
+  $('district').disabled =
+    !selectedProvince;
+
+}
+
+
+// ==================================================
+// INDICATOR FILTER
+// ==================================================
+
+function metrics() {
+
+  const f = defs[$('group').value];
+
+  options(
+
+    $('metric'),
+
+    [
+
+      ...f.labels,
+
+      'Yield TB (%)',
+
+      'Proporsi terduga (%)',
+
+      'Proporsi sakit TB di antara terduga (%)'
+
+    ]
+
+  );
+
+  $('metric').selectedIndex = f.trace;
+
+}
+
+
+// ==================================================
+// AGGREGATE DATA
+// ==================================================
+
+function aggregate(rows, g) {
+
+  return defs[g].labels.map((_, i) => {
+
+    if (!rows.length) {
+      return null;
+    }
+
+    if (
+      rows.some(r => r[g][i] == null)
+    ) {
+      return null;
+    }
+
+    return rows.reduce(
+      (sum, r) => sum + r[g][i],
+      0
+    );
+
+  });
+
+}
+
+
+// ==================================================
+// CALCULATE INDICATOR VALUES AND RATIOS
+// ==================================================
+
+function values(a, f) {
+
+  return [
+
+    ...a,
+
+    // Yield TB
+
+    pct(
+      a[f.tb],
+      a[f.trace]
+    ),
+
+    // Proporsi terduga TB
+
+    pct(
+      a[f.s],
+      a[f.trace]
+    ),
+
+    // Proporsi sakit TB di antara terduga
+
+    pct(
+      a[f.tb],
+      a[f.s]
+    )
+
+  ];
+
+}
+
+
+// ==================================================
+// GROUP DATA BY REGION
+// ==================================================
+
+function groupRows(rows, key, g) {
+
+  const m = new Map();
+
+  rows.forEach(r => {
+
+    const k = r[key];
+
+    if (!m.has(k)) {
+      m.set(k, []);
+    }
+
+    m.get(k).push(r);
+
+  });
+
+  return [...m].map(([name, rs]) => ({
+
+    name,
+
+    a: aggregate(rs, g)
+
+  }));
+
+}
+
+
+// ==================================================
+// HORIZONTAL BAR CHART
+// ==================================================
+
+function bars(items, max) {
+
+  return items.map(x => `
+
+    <div class="line">
+
+      <span>
+        ${esc(x.name)}
+      </span>
+
+      <b>
+        ${fmt(x.v)}
+      </b>
+
+    </div>
+
+    <div class="bar">
+
+      <i style="width:${
+        Math.max(
+          0,
+          Math.min(
+            100,
+            (x.v || 0) / (max || 1) * 100
+          )
+        )
+      }%">
+      </i>
+
+    </div>
+
+  `).join('');
+
+}
+
+
+// ==================================================
+// RENDER DASHBOARD
+// ==================================================
+
+function render() {
+
+  if (!db) return;
+
+  // Current filters
+
+  const p = $('province').value;
+
+  const d = $('district').value;
+
+  const g = $('group').value;
+
+  const f = defs[g];
+
+  const mi = $('metric').selectedIndex;
+
+  // Filter source data
+
+  const rows = db.data.filter(r =>
+
+    (!p || r.p === p) &&
+
+    (!d || r.d === d)
+
+  );
+
+  // Aggregate indicators
+
+  const a = aggregate(rows, g);
+
+  const v = values(a, f);
+
+  const labels = [
+
+    ...f.labels,
+
+    'Yield TB (%)',
+
+    'Proporsi terduga (%)',
+
+    'Proporsi sakit TB di antara terduga (%)'
+
+  ];
+
+
+  // ==================================================
+  // STATUS
+  // ==================================================
+
+  $('status').textContent =
+
+    `${rows.length} kabupaten/kota` +
+
+    ` • ${p || 'Indonesia'}` +
+
+    `${d ? ' / ' + d : ''}` +
+
+    ` • ${$('group').selectedOptions[0].text.trim()}`;
+
+
+  // ==================================================
+  // KPI CARDS
+  // ==================================================
+
+  $('cards').innerHTML = [
+
+    f.trace,
+
+    f.x,
+
+    f.s,
+
+    f.dx,
+
+    f.tb,
+
+    f.tpt,
+
+    f.labels.length
+
+  ].map(i => `
+
+    <div class="kpi">
+
+      <small>
+        ${esc(labels[i])}
+      </small>
+
+      <b>
+
+        ${fmt(v[i])}
+
+        ${
+          i === f.labels.length &&
+          v[i] != null
+            ? '%'
+            : ''
+        }
+
+      </b>
+
+    </div>
+
+  `).join('');
+
+
+  // ==================================================
+  // TB CASE FINDING CASCADE
+  // ==================================================
+
+  $('cascade').innerHTML = bars(
+
+    [
+
+      f.trace,
+
+      f.s,
+
+      f.dx,
+
+      f.tb
+
+    ].map(i => ({
+
+      name: f.labels[i],
+
+      v: a[i]
+
+    })),
+
+    a[f.trace]
+
+  );
+
+
+  // ==================================================
+  // REGIONAL RANKING
+  // ==================================================
+
+  const grouped = groupRows(
+
+    rows,
+
+    p ? 'd' : 'p',
+
+    g
+
+  ).map(x => ({
+
+    name: x.name,
+
+    v: values(x.a, f)[mi]
+
+  })).sort(
+
+    (a, b) =>
+
+      (b.v ?? -1) -
+
+      (a.v ?? -1)
+
+  );
+
+  $('ranking').innerHTML = bars(
+
+    grouped,
+
+    Math.max(
+
+      1,
+
+      ...grouped.map(x => x.v || 0)
+
+    )
+
+  );
+
+
+  // ==================================================
+  // TARGET ACHIEVEMENT
+  // ==================================================
+
+  const ts = db.targets.filter(
+
+    x => !p || x.p === p
+
+  );
+
+  const sum = k =>
+
+    !ts.length ||
+
+    ts.some(x => x[k] == null)
+
+      ? null
+
+      : ts.reduce(
+
+          (s, x) => s + x[k],
+
+          0
+
+        );
+
+  const t = sum('t');
+
+  const act = sum('a');
+
+  const achievement = pct(act, t);
+
+  $('target').innerHTML = d
+
+    ? 'Target kabupaten/kota tidak tersedia.'
+
+    : `
+
+      <div class="line">
+
+        <span>Target lokus</span>
+
+        <b>${fmt(sum('l'))}</b>
+
+      </div>
+
+      <p>
+
+        Target orang:
+
+        <b>${fmt(t)}</b>
+
+        <br>
+
+        Realisasi:
+
+        <b>${fmt(act)}</b>
+
+      </p>
+
+      <h2>
+
+        ${
+          achievement == null
+            ? '–'
+            : fmt(achievement) + '%'
+        }
+
+      </h2>
+
+      ${bars(
+
+        [{
+
+          name: 'Capaian terhadap target',
+
+          v: act
+
+        }],
+
+        t
+
+      )}
+
+    `;
+
+
+  // ==================================================
+  // DATA TABLE AND CSV DATA
+  // ==================================================
+
+  exportRows = [
+
+    [
+
+      'Provinsi',
+
+      'Kabupaten/Kota',
+
+      ...labels
+
+    ],
+
+    ...rows.map(r => [
+
+      r.p,
+
+      r.d,
+
+      ...values(r[g], f)
+
+    ])
+
+  ];
+
+  $('table').innerHTML =
+
+    '<table><thead><tr>' +
+
+    exportRows[0].map(x =>
+
+      '<th>' + esc(x) + '</th>'
+
+    ).join('') +
+
+    '</tr></thead><tbody>' +
+
+    exportRows.slice(1).map(r =>
+
+      '<tr>' +
+
+      r.map((x, i) =>
+
+        '<td>' +
+
+        esc(i < 2 ? x : fmt(x)) +
+
+        '</td>'
+
+      ).join('') +
+
+      '</tr>'
+
+    ).join('') +
+
+    '</tbody></table>';
+
+
+  // ==================================================
+  // GEOGRAPHIC MAP
+  // ==================================================
+
+  if (ready) {
+
+    try {
+
+      const mapRows = groupRows(
+
+        rows,
+
+        'p',
+
+        g
+
+      ).filter(x =>
+
+        codes[x.name] &&
+
+        values(x.a, f)[mi] != null
+
+      );
+
+      if (!mapRows.length) {
+
+        $('map').textContent =
+
+          'Data peta tidak tersedia untuk filter ini.';
+
+        return;
+
+      }
+
+      const dt =
+
+        google.visualization.arrayToDataTable([
+
+          [
+
+            'Province',
+
+            labels[mi]
+
+          ],
+
+          ...mapRows.map(x => [
+
+            'ID-' + codes[x.name],
+
+            values(x.a, f)[mi]
+
+          ])
+
+        ]);
+
+      const chart =
+
+        new google.visualization.GeoChart(
+
+          $('map')
+
+        );
+
+      chart.draw(dt, {
+
+        region: 'ID',
+
+        resolution: 'provinces',
+
+        colorAxis: {
+
+          colors: [
+
+            '#dff3ef',
+
+            '#267b84'
+
+          ]
+
+        },
+
+        backgroundColor: '#fff',
+
+        legend: {
+
+          textStyle: {
+
+            fontSize: 11
+
+          }
+
+        }
+
+      });
+
+    } catch (e) {
+
+      $('map').textContent =
+
+        'Peta tidak tersedia; gunakan peringkat wilayah.';
+
+      console.error(e);
+
+    }
+
+  }
+
+}
+
+
+// ==================================================
+// LOAD LIVE DATA FROM GOOGLE SHEETS
+// ==================================================
+
+async function load() {
+
+  const button = $('refresh');
+
+  button.disabled = true;
+
+  $('status').textContent =
+
+    'Memuat data terbaru dari Google Sheets…';
+
+  try {
+
+    const response = await fetch(
+
+      API_URL,
+
+      {
+
+        cache: 'no-store',
+
+        redirect: 'follow'
+
+      }
+
+    );
+
+    if (!response.ok) {
+
+      throw new Error(
+
+        'HTTP ' + response.status
+
+      );
+
+    }
+
+    const data = await response.json();
+
+    if (data.success === false) {
+
+      throw new Error(
+
+        data.error || 'API error'
+
+      );
+
+    }
+
+
+    // Validate API data structure
+
+    if (
+
+      !Array.isArray(data.data) ||
+
+      !data.data.length ||
+
+      !Array.isArray(data.targets) ||
+
+      !data.data.every(r =>
+
+        typeof r.p === 'string' &&
+
+        typeof r.d === 'string' &&
+
+        Array.isArray(r.c) &&
+
+        r.c.length === 7 &&
+
+        Array.isArray(r.r) &&
+
+        r.r.length === 8
+
+      )
+
+    ) {
+
+      throw new Error(
+
+        'Format data tidak valid'
+
+      );
+
+    }
+
+
+    // Preserve selected filters
+
+    const p = $('province').value;
+
+    const d = $('district').value;
+
+    const m = $('metric').value;
+
+    const g = $('group').value;
+
+
+    // Initialize data, including combined population
+
+    setup(data);
+
+
+    // Restore population selection
+
+    if (
+
+      [...$('group').options].some(
+
+        o => o.value === g
+
+      )
+
+    ) {
+
+      $('group').value = g;
+
+    }
+
+    metrics();
+
+
+    // Restore province selection
+
+    if (
+
+      [...$('province').options].some(
+
+        o => o.value === p
+
+      )
+
+    ) {
+
+      $('province').value = p;
+
+    }
+
+    districts();
+
+
+    // Restore district selection
+
+    if (
+
+      [...$('district').options].some(
+
+        o => o.value === d
+
+      )
+
+    ) {
+
+      $('district').value = d;
+
+    }
+
+
+    // Restore indicator selection
+
+    if (
+
+      [...$('metric').options].some(
+
+        o => o.value === m
+
+      )
+
+    ) {
+
+      $('metric').value = m;
+
+    }
+
+
+    // Render dashboard
+
+    render();
+
+    $('status').textContent +=
+
+      ' • Data Google Sheets berhasil dimuat';
+
+
+  } catch (e) {
+
+    $('status').textContent =
+
+      'Gagal memuat data: ' +
+
+      e.message +
+
+      (
+
+        db
+
+          ? ' • Menampilkan data terakhir yang berhasil dimuat.'
+
+          : ' • Periksa akses API dan koneksi internet.'
+
+      );
+
+    console.error(e);
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+}
+
+
+// ==================================================
+// EVENT LISTENERS
+// ==================================================
+
+$('province').onchange = () => {
+
+  districts();
+
+  render();
+
+};
+
+
+$('district').onchange = render;
+
+
+$('group').onchange = () => {
+
+  metrics();
+
+  render();
+
+};
+
+
+$('metric').onchange = render;
+
+
+$('refresh').onclick = load;
+
+
+// ==================================================
+// CSV DOWNLOAD
+// ==================================================
+
+$('download').onclick = () => {
+
+  if (!exportRows.length) {
+
+    alert('Data belum tersedia.');
+
+    return;
+
+  }
+
+  const csv = exportRows.map(r =>
+
+    r.map(x =>
+
+      '"' +
+
+      String(x ?? '').replace(/"/g, '""') +
+
+      '"'
+
+    ).join(',')
+
+  ).join('\r\n');
+
+  const url = URL.createObjectURL(
+
+    new Blob(
+
+      ['\ufeff' + csv],
+
+      {
+
+        type: 'text/csv;charset=utf-8'
+
+      }
+
+    )
+
+  );
+
+  const a = document.createElement('a');
+
+  a.href = url;
+
+  const population = $('group').value;
+
+  const province =
+
+    $('province').value || 'Indonesia';
+
+  a.download =
+
+    `tracing-tb-${population}-${province}.csv`;
+
+  a.click();
+
+  setTimeout(
+
+    () => URL.revokeObjectURL(url),
+
+    1000
+
+  );
+
+};
+
+
+// ==================================================
+// INITIALIZE GOOGLE GEOCHART
+// ==================================================
+
+if (window.google?.charts) {
+
+  google.charts.load(
+
+    'current',
+
+    {
+
+      packages: ['geochart']
+
+    }
+
+  );
+
+  google.charts.setOnLoadCallback(() => {
+
+    ready = true;
+
+    render();
+
+  });
+
+} else {
+
+  $('map').textContent =
+
+    'Peta memerlukan koneksi internet.';
+
+}
+
+
+setTimeout(() => {
+
+  if (!ready) {
+
+    $('map').textContent =
+
+      'Peta tidak tersedia; gunakan peringkat wilayah.';
+
+  }
+
+}, 12000);
+
+
+// ==================================================
+// START DASHBOARD
+// ==================================================
+
+load();
+
+</script>
+
+</body>
+</html>
