@@ -19,14 +19,82 @@
       --green: #43B178;
       --cyan: #06B3BC;
       --orange: #E4872D;
+      --heading: #007377;
+      --value: #00585b;
       --ink: #14363a;
       --muted: #587275;
       --line: #d6e6e4;
       --surface: #ffffff;
       --bg: #eef5f4;
       --soft: #f4faf9;
+      --input-border: #c3d8d6;
+      --disabled-bg: #eef3f2;
+      --menu-bg: #ffffff;
+      --menu-border: #bcd4d2;
+      --menu-hover: #e3f4f1;
+      --menu-selected: #d5efea;
+      --menu-divider: #e7f1ef;
+      --btn-sec-bg: #e4f4f1;
+      --btn-sec-border: #c3e2dc;
+      --btn-sec-hover: #d6ede8;
+      --bar-track: #e5f0ee;
+      --map-bg: #e9f3f2;
+      --map-border: #ffffff;
+      --map-empty: #d5dcdb;
+      --map-low: #dff3ef;
+      --table-head: #e3f2ef;
+      --table-head-hover: #d4ece7;
+      --table-head-active: #c9ebe4;
+      --table-row-border: #e6efef;
+      --table-stripe: #f7fbfa;
+      --table-hover: #dff2ee;
+      --kpi-7-grad: linear-gradient(135deg, #ffffff 62%, #fff8f0 100%);
+      --kpi-7-val: #c56812;
+      --pill-bg: rgba(255, 243, 230, 0.96);
+      --pill-border: #f4cfa8;
+      --pill-ink: #9e520c;
       --shadow-sm: 0 2px 8px rgba(0, 115, 119, 0.05);
       --shadow-md: 0 8px 24px rgba(0, 115, 119, 0.08);
+    }
+
+    html.dark {
+      --heading: #3ad3bc;
+      --value: #e6f6f4;
+      --ink: #dff1ef;
+      --muted: #8fb3b0;
+      --line: #213d40;
+      --surface: #122426;
+      --bg: #0b1719;
+      --soft: #172e31;
+      --input-border: #2a4c50;
+      --disabled-bg: #102022;
+      --menu-bg: #152b2e;
+      --menu-border: #2d5155;
+      --menu-hover: #1f3d41;
+      --menu-selected: #244a4f;
+      --menu-divider: #213d40;
+      --btn-sec-bg: #183437;
+      --btn-sec-border: #285256;
+      --btn-sec-hover: #1f4246;
+      --bar-track: #1b3639;
+      --map-bg: #0e1d1f;
+      --map-border: #1e373a;
+      --map-empty: #243b3e;
+      --map-low: #275856;
+      --table-head: #183336;
+      --table-head-hover: #204246;
+      --table-head-active: #264f54;
+      --table-row-border: #1c3538;
+      --table-stripe: #152a2d;
+      --table-hover: #1d3c40;
+      --kpi-7-grad: linear-gradient(135deg, #122426 58%, #2a2117 100%);
+      --kpi-7-val: #f6a654;
+      --pill-bg: rgba(46, 31, 17, 0.95);
+      --pill-border: #7a4b1f;
+      --pill-ink: #ffbe7d;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+      color-scheme: dark;
     }
 
     * { box-sizing: border-box; }
@@ -37,6 +105,7 @@
       color: var(--ink);
       font: 14px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     header {
@@ -47,6 +116,9 @@
       box-shadow: 0 3px 14px rgba(0, 88, 91, 0.14);
       position: relative;
       overflow: hidden;
+    }
+    html.dark header {
+      background: linear-gradient(120deg, #07292b 0%, #0b474a 52%, #0d6265 100%);
     }
     header::after {
       content: "";
@@ -84,6 +156,12 @@
       padding: 4px;
       border: 1px solid rgba(255, 255, 255, 0.22);
     }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 1;
+    }
     h1 {
       margin: 0 0 2px;
       font-size: clamp(17px, 1.85vw, 22px);
@@ -96,7 +174,7 @@
       font-weight: 700;
       margin: 0 0 12px;
       letter-spacing: -0.015em;
-      color: var(--deep);
+      color: var(--heading);
     }
     small { color: var(--muted); }
     header small {
@@ -119,14 +197,13 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 243, 230, 0.96);
-      border: 1px solid #f4cfa8;
-      color: #9e520c;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--pill-ink);
       padding: 4px 10px;
       border-radius: 99px;
       font-size: 11.5px;
       font-weight: 700;
-      z-index: 1;
     }
     .scope-pill button {
       width: auto;
@@ -136,6 +213,119 @@
       border-radius: 99px;
       background: var(--orange);
       color: #fff;
+    }
+
+    /* Sun/Moon Theme Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .switch #input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #2196f3;
+      transition: 0.4s;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .sun-moon {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: yellow;
+      transition: 0.4s;
+    }
+    #input:checked + .slider {
+      background-color: black;
+    }
+    #input:focus + .slider {
+      box-shadow: 0 0 1px #2196f3;
+    }
+    #input:checked + .slider .sun-moon {
+      transform: translateX(26px);
+      background-color: white;
+      animation: rotate-center 0.6s ease-in-out both;
+    }
+    @keyframes rotate-center {
+      0% { transform: translateX(0) rotate(0); }
+      100% { transform: translateX(26px) rotate(360deg); }
+    }
+    .moon-dot {
+      opacity: 0;
+      transition: 0.4s;
+      fill: gray;
+    }
+    #input:checked + .slider .sun-moon .moon-dot {
+      opacity: 1;
+    }
+    .slider.round { border-radius: 34px; }
+    .slider.round .sun-moon { border-radius: 50%; }
+    #moon-dot-1 { left: 10px; top: 3px; position: absolute; width: 6px; height: 6px; z-index: 4; }
+    #moon-dot-2 { left: 2px; top: 10px; position: absolute; width: 10px; height: 10px; z-index: 4; }
+    #moon-dot-3 { left: 16px; top: 18px; position: absolute; width: 3px; height: 3px; z-index: 4; }
+    #light-ray-1 { left: -8px; top: -8px; position: absolute; width: 43px; height: 43px; z-index: -1; fill: white; opacity: 10%; }
+    #light-ray-2 { left: -50%; top: -50%; position: absolute; width: 55px; height: 55px; z-index: -1; fill: white; opacity: 10%; }
+    #light-ray-3 { left: -18px; top: -18px; position: absolute; width: 60px; height: 60px; z-index: -1; fill: white; opacity: 10%; }
+    .cloud-light {
+      position: absolute;
+      fill: #eee;
+      animation: cloud-move 6s infinite;
+    }
+    .cloud-dark {
+      position: absolute;
+      fill: #ccc;
+      animation: cloud-move 6s infinite 1s;
+    }
+    #cloud-1 { left: 30px; top: 15px; width: 40px; }
+    #cloud-2 { left: 44px; top: 10px; width: 20px; }
+    #cloud-3 { left: 18px; top: 24px; width: 30px; }
+    #cloud-4 { left: 36px; top: 18px; width: 40px; }
+    #cloud-5 { left: 48px; top: 14px; width: 20px; }
+    #cloud-6 { left: 22px; top: 26px; width: 30px; }
+    @keyframes cloud-move {
+      0%, 100% { transform: translateX(0px); }
+      40% { transform: translateX(4px); }
+      80% { transform: translateX(-4px); }
+    }
+    .stars {
+      transform: translateY(-32px);
+      opacity: 0;
+      transition: 0.4s;
+    }
+    .star {
+      fill: white;
+      position: absolute;
+      transition: 0.4s;
+      animation: star-twinkle 2s infinite;
+    }
+    #input:checked + .slider .stars {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    #star-1 { width: 20px; top: 2px; left: 3px; animation-delay: 0.3s; }
+    #star-2 { width: 6px; top: 16px; left: 3px; }
+    #star-3 { width: 12px; top: 20px; left: 10px; animation-delay: 0.6s; }
+    #star-4 { width: 18px; top: 0px; left: 18px; animation-delay: 1.3s; }
+    @keyframes star-twinkle {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.2); }
+      80% { transform: scale(0.8); }
     }
 
     .layout {
@@ -152,6 +342,7 @@
       border: 1px solid var(--line);
       border-radius: 14px;
       box-shadow: var(--shadow-sm);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     aside {
@@ -167,7 +358,7 @@
       margin-bottom: 4px;
     }
 
-    label {
+    aside label {
       display: block;
       font-weight: 700;
       font-size: 11px;
@@ -177,7 +368,7 @@
       margin: 12px 0 5px;
     }
 
-    input, button {
+    input:not(#input), button {
       width: 100%;
       padding: 8px 11px;
       border-radius: 9px;
@@ -185,25 +376,25 @@
       min-width: 0;
     }
 
-    input {
+    input:not(#input) {
       background: var(--soft);
-      border: 1px solid #c3d8d6;
+      border: 1px solid var(--input-border);
       color: var(--ink);
       transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
-    input:hover:not(:disabled) {
+    input:not(#input):hover:not(:disabled) {
       border-color: var(--teal);
-      background: #ffffff;
+      background: var(--surface);
     }
-    input:focus, button:focus-visible {
+    input:not(#input):focus, button:focus-visible {
       outline: none;
       border-color: var(--cyan);
       box-shadow: 0 0 0 3px rgba(6, 179, 188, 0.18);
     }
-    input:disabled {
+    input:not(#input):disabled {
       opacity: 0.6;
       cursor: not-allowed;
-      background: #eef3f2;
+      background: var(--disabled-bg);
     }
 
     /* Searchable Combobox */
@@ -215,7 +406,7 @@
       font-weight: 600;
       text-overflow: ellipsis;
     }
-    .combo-input.is-national { color: var(--deep); font-weight: 700; }
+    .combo-input.is-national { color: var(--heading); font-weight: 700; }
     .combo-chevron {
       position: absolute;
       right: 10px;
@@ -225,7 +416,7 @@
       color: var(--muted);
       transition: transform 0.2s ease;
     }
-    .combo.open .combo-chevron { transform: rotate(180deg); color: var(--deep); }
+    .combo.open .combo-chevron { transform: rotate(180deg); color: var(--heading); }
     .combo-menu {
       position: absolute;
       left: 0;
@@ -233,10 +424,10 @@
       top: calc(100% + 4px);
       max-height: 230px;
       overflow-y: auto;
-      background: #ffffff;
-      border: 1px solid #bcd4d2;
+      background: var(--menu-bg);
+      border: 1px solid var(--menu-border);
       border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(10, 56, 60, 0.16);
+      box-shadow: 0 12px 28px rgba(10, 56, 60, 0.22);
       z-index: 100;
       padding: 4px;
       display: none;
@@ -250,12 +441,12 @@
       color: var(--ink);
       transition: background 0.12s ease;
     }
-    .combo-option:hover, .combo-option.active { background: #e3f4f1; color: var(--deep-dark); }
-    .combo-option.selected { background: #d5efea; color: var(--deep-dark); font-weight: 700; }
+    .combo-option:hover, .combo-option.active { background: var(--menu-hover); color: var(--value); }
+    .combo-option.selected { background: var(--menu-selected); color: var(--value); font-weight: 700; }
     .combo-option.is-all {
       font-weight: 700;
-      color: var(--deep);
-      border-bottom: 1px solid #e7f1ef;
+      color: var(--heading);
+      border-bottom: 1px solid var(--menu-divider);
       margin-bottom: 2px;
     }
     .combo-empty { padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }
@@ -271,23 +462,23 @@
       transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
     button:hover:not(:disabled) {
-      filter: brightness(1.04);
+      filter: brightness(1.06);
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 115, 119, 0.2);
+      box-shadow: 0 4px 12px rgba(0, 115, 119, 0.24);
     }
     button:active:not(:disabled) { transform: translateY(0); }
     button:disabled { opacity: 0.55; cursor: wait; }
     #download {
-      background: #e4f4f1;
-      color: var(--deep);
-      border: 1px solid #c3e2dc;
+      background: var(--btn-sec-bg);
+      color: var(--heading);
+      border: 1px solid var(--btn-sec-border);
       margin-top: 14px;
     }
-    #download:hover:not(:disabled) { background: #d6ede8; box-shadow: none; }
+    #download:hover:not(:disabled) { background: var(--btn-sec-hover); box-shadow: none; }
 
     main { min-width: 0; }
 
-    /* Top Hero: Wider Map (~1.62fr = +120% relative share vs 1fr cards) + Proportional Compact Cards */
+    /* Top Hero: Wider Map + Proportional Compact Cards */
     .hero-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.62fr) minmax(270px, 1fr);
@@ -311,7 +502,7 @@
     .kpi {
       padding: 10px 12px;
       border-top: 3px solid var(--deep);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.25s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -331,7 +522,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: linear-gradient(135deg, #ffffff 62%, #fff8f0 100%);
+      background: var(--kpi-7-grad);
     }
     .kpi small {
       display: block;
@@ -346,13 +537,13 @@
       font-size: clamp(17px, 1.5vw, 22px);
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--deep);
+      color: var(--heading);
       font-variant-numeric: tabular-nums;
       line-height: 1.15;
     }
     .kpi:nth-child(7) b {
       margin-top: 0;
-      color: #c56812;
+      color: var(--kpi-7-val);
       font-size: clamp(20px, 1.8vw, 25px);
     }
 
@@ -369,7 +560,7 @@
 
     .bar {
       height: 9px;
-      background: #e5f0ee;
+      background: var(--bar-track);
       border-radius: 99px;
       overflow: hidden;
       margin: 5px 0 12px;
@@ -389,7 +580,7 @@
       gap: 8px;
       font-size: 13px;
     }
-    .line b { font-variant-numeric: tabular-nums; color: var(--deep-dark); }
+    .line b { font-variant-numeric: tabular-nums; color: var(--value); }
 
     .map-head {
       display: flex;
@@ -405,15 +596,15 @@
       font-weight: 700;
       padding: 3px 10px;
       border-radius: 99px;
-      background: #e4f4f1;
-      color: var(--deep);
-      border: 1px solid #c5e3dd;
+      background: var(--btn-sec-bg);
+      color: var(--heading);
+      border: 1px solid var(--btn-sec-border);
     }
     #map {
       flex: 1;
       height: 270px;
       min-height: 270px;
-      background: #e9f3f2;
+      background: var(--map-bg);
       z-index: 0;
       border-radius: 10px;
       border: 1px solid var(--line);
@@ -438,8 +629,8 @@
       width: 105px;
       height: 8px;
       border-radius: 99px;
-      background: linear-gradient(90deg, #dff3ef, #16AF98, #007377);
-      border: 1px solid #c3ded9;
+      background: linear-gradient(90deg, var(--map-low), #16AF98, #007377);
+      border: 1px solid var(--btn-sec-border);
     }
 
     #ranking { max-height: 280px; padding-right: 4px; }
@@ -463,7 +654,7 @@
       padding: 8px 10px;
     }
     .target-stat small { display: block; font-size: 11px; }
-    .target-stat b { font-size: 15px; color: var(--deep-dark); font-variant-numeric: tabular-nums; }
+    .target-stat b { font-size: 15px; color: var(--value); font-variant-numeric: tabular-nums; }
 
     .tabletop {
       display: flex;
@@ -488,24 +679,24 @@
     td, th {
       text-align: right;
       padding: 9px 12px;
-      border-bottom: 1px solid #e6efef;
+      border-bottom: 1px solid var(--table-row-border);
     }
     td:first-child, th:first-child,
     td:nth-child(2), th:nth-child(2) { text-align: left; }
     th {
       position: sticky;
       top: 0;
-      background: #e3f2ef;
+      background: var(--table-head);
       z-index: 1;
       padding: 0;
     }
-    tbody tr:nth-child(even) { background: #f7fbfa; }
-    tbody tr:hover { background: #dff2ee; }
+    tbody tr:nth-child(even) { background: var(--table-stripe); }
+    tbody tr:hover { background: var(--table-hover); }
     .sort {
       margin: 0;
       width: 100%;
       background: transparent;
-      color: var(--deep-dark);
+      color: var(--value);
       font-size: 12px;
       font-weight: 700;
       text-align: inherit;
@@ -515,9 +706,28 @@
       box-shadow: none;
       transform: none;
     }
-    .sort:hover { background: #d4ece7; filter: none; transform: none; box-shadow: none; }
-    .sort span { margin-left: 5px; color: #527d7e; }
-    th[aria-sort=ascending], th[aria-sort=descending] { background: #c9ebe4; }
+    .sort:hover { background: var(--table-head-hover); filter: none; transform: none; box-shadow: none; }
+    .sort span { margin-left: 5px; color: var(--muted); }
+    th[aria-sort=ascending], th[aria-sort=descending] { background: var(--table-head-active); }
+
+    /* Leaflet dark controls & tooltip compatibility */
+    html.dark .leaflet-control-zoom a {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    html.dark .leaflet-control-zoom a:hover { background: var(--soft); }
+    html.dark .leaflet-control-attribution {
+      background: rgba(18, 36, 38, 0.85);
+      color: var(--muted);
+    }
+    html.dark .leaflet-control-attribution a { color: var(--heading); }
+    html.dark .leaflet-tooltip {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+      box-shadow: var(--shadow-md);
+    }
 
     [hidden] { display: none !important; }
 
@@ -535,6 +745,11 @@
       .layout { padding: 12px; }
     }
   </style>
+  <script>
+    if (localStorage.getItem('tb_ckg_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
 </head>
 <body>
   <header>
@@ -546,9 +761,71 @@
           <small id="date">Memuat data...</small>
         </div>
       </div>
-      <div id="mapSelectionPill" class="scope-pill" hidden>
-        <span id="mapSelectionText"></span>
-        <button id="resetMap" type="button">Reset pilihan peta</button>
+
+      <div class="header-actions">
+        <div id="mapSelectionPill" class="scope-pill" hidden>
+          <span id="mapSelectionText"></span>
+          <button id="resetMap" type="button">Reset pilihan peta</button>
+        </div>
+
+        <label class="switch" title="Ubah mode terang / gelap" aria-label="Ubah mode terang atau gelap">
+          <input id="input" type="checkbox" />
+          <div class="slider round">
+            <div class="sun-moon">
+              <svg id="moon-dot-1" class="moon-dot" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+              <svg id="moon-dot-2" class="moon-dot" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+              <svg id="moon-dot-3" class="moon-dot" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+              <svg id="light-ray-1" class="light-ray" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+              <svg id="light-ray-2" class="light-ray" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+              <svg id="light-ray-3" class="light-ray" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+
+              <svg id="cloud-1" class="cloud-dark" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+              <svg id="cloud-2" class="cloud-dark" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+              <svg id="cloud-3" class="cloud-dark" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+              <svg id="cloud-4" class="cloud-light" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+              <svg id="cloud-5" class="cloud-light" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+              <svg id="cloud-6" class="cloud-light" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50"></circle>
+              </svg>
+            </div>
+            <div class="stars">
+              <svg id="star-1" class="star" viewBox="0 0 20 20">
+                <path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path>
+              </svg>
+              <svg id="star-2" class="star" viewBox="0 0 20 20">
+                <path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path>
+              </svg>
+              <svg id="star-3" class="star" viewBox="0 0 20 20">
+                <path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path>
+              </svg>
+              <svg id="star-4" class="star" viewBox="0 0 20 20">
+                <path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path>
+              </svg>
+            </div>
+          </div>
+        </label>
       </div>
     </div>
   </header>
@@ -649,12 +926,23 @@
 
     let db, exportRows = [], tableRows = [], sortLabel = 'Provinsi', sortDir = 1;
     let clickedProvince = null, clickedDistrict = null;
-    let leafletMap, layer, currentMatchFn, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
+    let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
 
     const $ = id => document.getElementById(id);
     const fmt = x => x == null ? '-' : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(x);
     const pct = (a, b) => a == null || !b ? null : 100 * a / b;
     const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+    /* Theme Toggle Sync */
+    const themeToggle = $('input');
+    themeToggle.checked = document.documentElement.classList.contains('dark');
+    themeToggle.addEventListener('change', () => {
+      const isDark = themeToggle.checked;
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem('tb_ckg_theme', isDark ? 'dark' : 'light');
+      updateMapHighlight();
+    });
 
     function createSearchableSelect(comboId, onChange) {
       const root = $(comboId);
@@ -1215,9 +1503,15 @@
     function updateMapHighlight() {
       if (!layer || !currentMatchFn) return;
       const selectedProv = provinceSelect.value;
+      const borderDefault = cssVar('--map-border') || '#ffffff';
       layer.setStyle(feat => {
-        const selected = isFeatureSelected(currentMatchFn(feat), selectedProv);
-        return { color: selected ? '#E4872D' : '#ffffff', weight: selected ? 3 : 1 };
+        const k = currentMatchFn(feat);
+        const selected = isFeatureSelected(k, selectedProv);
+        const style = { color: selected ? '#E4872D' : borderDefault, weight: selected ? 3 : 1 };
+        if (currentColorFn && currentValsMap) {
+          style.fillColor = currentColorFn(currentValsMap.get(k));
+        }
+        return style;
       });
     }
 
@@ -1288,11 +1582,15 @@
         const vals = new Map(grouped.map(x => [x.name, values(x.a, f)[mi]]));
         const nums = [...vals.values()].filter(Number.isFinite);
         const max = Math.max(0, ...nums) || 1;
-        const color = v => v == null ? '#d5dcdb' : v / max > 0.66 ? '#007377' : v / max > 0.33 ? '#16AF98' : '#dff3ef';
+        const color = v => v == null ? (cssVar('--map-empty') || '#d5dcdb') : v / max > 0.66 ? '#007377' : v / max > 0.33 ? '#16AF98' : (cssVar('--map-low') || '#dff3ef');
+
+        currentValsMap = vals;
+        currentColorFn = color;
 
         const matched = new Set();
         if (layer) layer.remove();
 
+        const borderDefault = cssVar('--map-border') || '#ffffff';
         layer = L.geoJSON(features, {
           style: feature => {
             const n = match(feature);
@@ -1301,7 +1599,7 @@
             return {
               fillColor: color(vals.get(n)),
               fillOpacity: 0.85,
-              color: selected ? '#E4872D' : '#ffffff',
+              color: selected ? '#E4872D' : borderDefault,
               weight: selected ? 3 : 1
             };
           },
