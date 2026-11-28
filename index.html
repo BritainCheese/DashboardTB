@@ -48,11 +48,8 @@
       --table-row-border: #e6efef;
       --table-stripe: #f7fbfa;
       --table-hover: #dff2ee;
-      --kpi-7-grad: linear-gradient(135deg, #ffffff 62%, #fff8f0 100%);
+      --kpi-1-grad: linear-gradient(135deg, #ffffff 62%, #eaf8f6 100%);
       --kpi-7-val: #c56812;
-      --pill-bg: rgba(255, 243, 230, 0.96);
-      --pill-border: #f4cfa8;
-      --pill-ink: #9e520c;
       --shadow-sm: 0 2px 8px rgba(0, 115, 119, 0.05);
       --shadow-md: 0 8px 24px rgba(0, 115, 119, 0.08);
     }
@@ -87,11 +84,8 @@
       --table-row-border: #1c3538;
       --table-stripe: #152a2d;
       --table-hover: #1d3c40;
-      --kpi-7-grad: linear-gradient(135deg, #122426 58%, #2a2117 100%);
+      --kpi-1-grad: linear-gradient(135deg, #122426 58%, #153437 100%);
       --kpi-7-val: #f6a654;
-      --pill-bg: rgba(46, 31, 17, 0.95);
-      --pill-border: #7a4b1f;
-      --pill-ink: #ffbe7d;
       --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
       color-scheme: dark;
@@ -192,27 +186,6 @@
       border-radius: 50%;
       background: #5ef2c9;
       box-shadow: 0 0 0 3px rgba(94, 242, 201, 0.22);
-    }
-    .scope-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-      color: var(--pill-ink);
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-    .scope-pill button {
-      width: auto;
-      margin: 0;
-      padding: 2px 8px;
-      font-size: 11px;
-      border-radius: 99px;
-      background: var(--orange);
-      color: #fff;
     }
 
     /* Sun/Moon Theme Switch */
@@ -496,7 +469,7 @@
     .cards {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: repeat(4, minmax(0, 1fr));
+      grid-template-rows: auto repeat(3, minmax(0, 1fr));
       gap: 9px;
     }
     .kpi {
@@ -512,17 +485,23 @@
       transform: translateY(-2px);
       box-shadow: var(--shadow-md);
     }
-    .kpi:nth-child(2), .kpi:nth-child(4) { border-top-color: var(--cyan); }
-    .kpi:nth-child(3) { border-top-color: var(--teal); }
-    .kpi:nth-child(5), .kpi:nth-child(6) { border-top-color: var(--green); }
-    .kpi:nth-child(7) {
-      border-top-color: var(--orange);
+    /* 1st card ('Total dilakukan tracing'): 100% width spanning 2 columns & enlarged */
+    .kpi:nth-child(1) {
       grid-column: span 2;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: var(--kpi-7-grad);
+      gap: 14px;
+      padding: 15px 16px;
+      min-height: 92px;
+      background: var(--kpi-1-grad);
+    }
+    .kpi:nth-child(2), .kpi:nth-child(4) { border-top-color: var(--cyan); }
+    .kpi:nth-child(3) { border-top-color: var(--teal); }
+    .kpi:nth-child(5), .kpi:nth-child(6) { border-top-color: var(--green); }
+    /* 7th card ('Yield TB (%)'): 50% width (1 column) */
+    .kpi:nth-child(7) {
+      border-top-color: var(--orange);
     }
     .kpi small {
       display: block;
@@ -530,6 +509,11 @@
       font-weight: 600;
       color: var(--muted);
       line-height: 1.28;
+    }
+    .kpi:nth-child(1) small {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
     }
     .kpi b {
       display: block;
@@ -544,11 +528,13 @@
       text-align: right;
       line-height: 1.15;
     }
-    .kpi:nth-child(7) b {
+    .kpi:nth-child(1) b {
       width: auto;
       margin-top: 0;
+      font-size: clamp(23px, 2.15vw, 29px);
+    }
+    .kpi:nth-child(7) b {
       color: var(--kpi-7-val);
-      font-size: clamp(19px, 1.75vw, 24px);
     }
 
     .panels {
@@ -595,6 +581,12 @@
       margin-bottom: 8px;
     }
     .map-head h2 { margin: 0; }
+    .map-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
     .map-badge {
       font-size: 11px;
       font-weight: 700;
@@ -603,6 +595,32 @@
       background: var(--btn-sec-bg);
       color: var(--heading);
       border: 1px solid var(--btn-sec-border);
+    }
+    .map-reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: auto;
+      margin: 0;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 99px;
+      background: var(--btn-sec-bg);
+      color: var(--heading);
+      border: 1px solid var(--btn-sec-border);
+      box-shadow: none;
+    }
+    .map-reset-btn:hover:not(:disabled) {
+      background: var(--btn-sec-hover);
+      filter: none;
+      transform: none;
+      box-shadow: none;
+    }
+    .map-reset-btn svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
     }
     #map, #map.leaflet-container {
       flex: 1;
@@ -731,7 +749,7 @@
       margin-top: 1px;
     }
 
-    /* Custom #00898b Checkbox (adapted from Uiverse.io by Galahhad) */
+    /* Custom #00898b Checkbox */
     .ui-checkbox {
       --primary-color: #00898b;
       --secondary-color: #ffffff;
@@ -816,25 +834,40 @@
     .scroll { overflow: auto; max-height: 460px; border-radius: 9px; border: 1px solid var(--line); }
     #ranking.scroll { border: 0; border-radius: 0; }
 
+    /* Table Columns: Widened slightly with centered wrapped headers */
     table {
       border-collapse: collapse;
       width: 100%;
-      font-size: 13px;
-      white-space: nowrap;
+      font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
     td, th {
       text-align: right;
-      padding: 9px 12px;
+      padding: 7px 9px;
       border-bottom: 1px solid var(--table-row-border);
     }
-    td.col-text, th.col-text { text-align: left; }
+    td {
+      white-space: nowrap;
+    }
+    td.col-text {
+      text-align: left;
+      white-space: normal;
+      line-height: 1.25;
+      min-width: 135px;
+    }
     th {
       position: sticky;
       top: 0;
       background: var(--table-head);
       z-index: 1;
       padding: 0;
+      vertical-align: middle;
+      text-align: center;
+      min-width: 108px;
+    }
+    th.col-text {
+      min-width: 138px;
+      text-align: center;
     }
     tbody tr:nth-child(even) { background: var(--table-stripe); }
     tbody tr:hover { background: var(--table-hover); }
@@ -843,17 +876,23 @@
       width: 100%;
       background: transparent;
       color: var(--value);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      text-align: inherit;
-      padding: 10px 12px;
+      line-height: 1.25;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 8px;
       border-radius: 0;
-      white-space: nowrap;
+      white-space: normal;
+      word-break: break-word;
       box-shadow: none;
       transform: none;
     }
     .sort:hover { background: var(--table-head-hover); filter: none; transform: none; box-shadow: none; }
-    .sort span { margin-left: 5px; color: var(--muted); }
+    .sort span { color: var(--muted); white-space: nowrap; flex-shrink: 0; }
     th[aria-sort=ascending], th[aria-sort=descending] { background: var(--table-head-active); }
 
     /* Leaflet dark controls & tooltip compatibility */
@@ -883,7 +922,7 @@
         grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
         grid-template-rows: auto;
       }
-      .kpi:nth-child(7) { grid-column: auto; flex-direction: column; align-items: flex-start; }
+      .kpi:nth-child(1) { grid-column: auto; flex-direction: column; align-items: flex-start; }
     }
     @media (max-width: 900px) {
       .layout, .panels { grid-template-columns: 1fr; }
@@ -917,11 +956,6 @@
       </div>
 
       <div class="header-actions">
-        <div id="mapSelectionPill" class="scope-pill" hidden>
-          <span id="mapSelectionText"></span>
-          <button id="resetMap" type="button">Reset pilihan peta</button>
-        </div>
-
         <label class="switch" title="Ubah mode terang / gelap" aria-label="Ubah mode terang atau gelap">
           <input id="input" type="checkbox">
           <div class="slider round">
@@ -1033,7 +1067,16 @@
         <section>
           <div class="map-head">
             <h2>Distribusi geografis</h2>
-            <span id="mapBadge" class="map-badge">Level: Provinsi</span>
+            <div class="map-head-right">
+              <span id="mapBadge" class="map-badge">Level: Provinsi</span>
+              <button id="resetMap" type="button" class="map-reset-btn" title="Reset pilihan peta" hidden>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 10a7 7 0 1 0 2.05-4.95L3 7"/>
+                  <path d="M3 3v4h4"/>
+                </svg>
+                <span>Reset</span>
+              </button>
+            </div>
           </div>
           <div id="map">Memuat peta...</div>
           <div id="mapLegend" class="map-legend"></div>
@@ -1459,6 +1502,22 @@
       '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, (x.v || 0) / (max || 1) * 100)) + '%"></i></div>'
     ).join('');
 
+    function updateMapBadge() {
+      const selectedProv = provinceSelect.value;
+      const isNational = !selectedProv;
+      const hasMapClick = Boolean(clickedProvince || clickedDistrict);
+
+      $('resetMap').hidden = !hasMapClick;
+
+      if (clickedDistrict) {
+        $('mapBadge').textContent = 'Sorotan: ' + clickedDistrict;
+      } else if (clickedProvince) {
+        $('mapBadge').textContent = 'Sorotan: ' + clickedProvince;
+      } else {
+        $('mapBadge').textContent = isNational ? 'Level: Provinsi (NASIONAL)' : 'Level: Kab/Kota (' + selectedProv + ')';
+      }
+    }
+
     function renderCards() {
       if (!db) return;
       const g = groupSelect.value;
@@ -1469,11 +1528,7 @@
       const rows = db.data.filter(r => (!activeProv || r.p === activeProv) && (!activeDist || r.d === activeDist));
       const v = values(aggregate(rows, g), f);
 
-      const hasMapClick = Boolean(clickedProvince || clickedDistrict);
-      $('mapSelectionPill').hidden = !hasMapClick;
-      if (hasMapClick) {
-        $('mapSelectionText').textContent = 'Sorotan peta: ' + (clickedDistrict ? clickedDistrict + ' (' + clickedProvince + ')' : clickedProvince);
-      }
+      updateMapBadge();
 
       $('cards').innerHTML = [f.trace, f.x, f.s, f.dx, f.tb, f.tpt, f.labels.length]
         .map(i => '<div class="kpi"><small>' + esc(labels[i]) + '</small><b>' + fmt(v[i]) + (i === f.labels.length && v[i] != null ? '%' : '') + '</b></div>')
@@ -1749,7 +1804,7 @@
       const selectedProv = provinceSelect.value;
       const isNational = !selectedProv;
 
-      $('mapBadge').textContent = isNational ? 'Level: Provinsi (NASIONAL)' : 'Level: Kab/Kota (' + selectedProv + ')';
+      updateMapBadge();
 
       if (!window.L) {
         $('mapNote').textContent = 'Leaflet tidak tersedia. Periksa koneksi internet.';
