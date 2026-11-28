@@ -399,10 +399,10 @@
     const $ = id => document.getElementById(id);
     const fmt = x => x == null ? '-' : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(x);
     const pct = (a, b) => a == null || !b ? null : 100 * a / b;
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[c]));
+    const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
     const PROVINCE_ORDER = [
-      'ACEH', 'SUMATERA UTARA', 'SUMATERA BARAT', 'RIAU', 'KEPRI', 'JAMBI',
+      'ACEH', 'SUMATERA UTARA', 'SUMATERA BARAT', 'RIAU', 'KEPULAUAN RIAU', 'JAMBI',
       'SUMATERA SELATAN', 'BANGKA BELITUNG', 'BENGKULU', 'LAMPUNG', 'BANTEN',
       'JAKARTA', 'JAWA BARAT', 'JAWA TENGAH', 'DIY', 'JAWA TIMUR',
       'KALIMANTAN BARAT', 'KALIMANTAN TENGAH', 'KALIMANTAN SELATAN',
@@ -428,31 +428,141 @@
       }
     };
 
-    const aliases = {
-      SUMUT: 'SUMATERA UTARA',
-      SUMBAR: 'SUMATERA BARAT',
-      SUMSEL: 'SUMATERA SELATAN',
-      KEPRI: 'KEPULAUAN RIAU',
-      BABEL: 'KEPULAUAN BANGKA BELITUNG',
+    const CANONICAL_PROVINCES = {
+      'NASIONAL': 'NASIONAL',
+      'NATIONAL': 'NASIONAL',
+
+      'ACEH': 'ACEH',
+      'DI ACEH': 'ACEH',
+      'DAERAH ISTIMEWA ACEH': 'ACEH',
+
+      'SUMATERA UTARA': 'SUMATERA UTARA',
+      'SUMATRA UTARA': 'SUMATERA UTARA',
+      'NORTH SUMATRA': 'SUMATERA UTARA',
+      'SUMUT': 'SUMATERA UTARA',
+
+      'SUMATERA BARAT': 'SUMATERA BARAT',
+      'SUMATRA BARAT': 'SUMATERA BARAT',
+      'WEST SUMATRA': 'SUMATERA BARAT',
+      'SUMBAR': 'SUMATERA BARAT',
+
+      'RIAU': 'RIAU',
+
+      'KEPULAUAN RIAU': 'KEPULAUAN RIAU',
+      'KEPRI': 'KEPULAUAN RIAU',
+      'KEP RIAU': 'KEPULAUAN RIAU',
+      'KEPULAUAN RIAU ISLANDS': 'KEPULAUAN RIAU',
+      'RIAU ISLANDS': 'KEPULAUAN RIAU',
+
+      'JAMBI': 'JAMBI',
+
+      'SUMATERA SELATAN': 'SUMATERA SELATAN',
+      'SUMATRA SELATAN': 'SUMATERA SELATAN',
+      'SOUTH SUMATRA': 'SUMATERA SELATAN',
+      'SUMSEL': 'SUMATERA SELATAN',
+
       'BANGKA BELITUNG': 'KEPULAUAN BANGKA BELITUNG',
-      JAKARTA: 'DKI JAKARTA',
-      JABAR: 'JAWA BARAT',
-      JATENG: 'JAWA TENGAH',
-      JATIM: 'JAWA TIMUR',
-      DIY: 'YOGYAKARTA',
-      NTB: 'NUSA TENGGARA BARAT',
-      NTT: 'NUSA TENGGARA TIMUR',
-      KALBAR: 'KALIMANTAN BARAT',
-      KALTENG: 'KALIMANTAN TENGAH',
-      KALSEL: 'KALIMANTAN SELATAN',
-      KALTIM: 'KALIMANTAN TIMUR',
-      KALTARA: 'KALIMANTAN UTARA',
-      SULUT: 'SULAWESI UTARA',
-      SULTENG: 'SULAWESI TENGAH',
-      SULSEL: 'SULAWESI SELATAN',
-      SULTRA: 'SULAWESI TENGGARA',
-      SULBAR: 'SULAWESI BARAT',
-      MALUT: 'MALUKU UTARA'
+      'KEPULAUAN BANGKA BELITUNG': 'KEPULAUAN BANGKA BELITUNG',
+      'KEP BANGKA BELITUNG': 'KEPULAUAN BANGKA BELITUNG',
+      'BANGKA BELITUNG ISLANDS': 'KEPULAUAN BANGKA BELITUNG',
+      'BABEL': 'KEPULAUAN BANGKA BELITUNG',
+
+      'BENGKULU': 'BENGKULU',
+      'LAMPUNG': 'LAMPUNG',
+      'BANTEN': 'BANTEN',
+
+      'JAKARTA': 'DKI JAKARTA',
+      'DKI JAKARTA': 'DKI JAKARTA',
+      'JAKARTA RAYA': 'DKI JAKARTA',
+      'DAERAH KHUSUS IBUKOTA JAKARTA': 'DKI JAKARTA',
+
+      'JAWA BARAT': 'JAWA BARAT',
+      'WEST JAVA': 'JAWA BARAT',
+      'JABAR': 'JAWA BARAT',
+
+      'JAWA TENGAH': 'JAWA TENGAH',
+      'CENTRAL JAVA': 'JAWA TENGAH',
+      'JATENG': 'JAWA TENGAH',
+
+      'DIY': 'DI YOGYAKARTA',
+      'DI YOGYAKARTA': 'DI YOGYAKARTA',
+      'DAERAH ISTIMEWA YOGYAKARTA': 'DI YOGYAKARTA',
+      'YOGYAKARTA': 'DI YOGYAKARTA',
+      'SPECIAL REGION OF YOGYAKARTA': 'DI YOGYAKARTA',
+
+      'JAWA TIMUR': 'JAWA TIMUR',
+      'EAST JAVA': 'JAWA TIMUR',
+      'JATIM': 'JAWA TIMUR',
+
+      'KALIMANTAN BARAT': 'KALIMANTAN BARAT',
+      'WEST KALIMANTAN': 'KALIMANTAN BARAT',
+      'KALBAR': 'KALIMANTAN BARAT',
+
+      'KALIMANTAN TENGAH': 'KALIMANTAN TENGAH',
+      'CENTRAL KALIMANTAN': 'KALIMANTAN TENGAH',
+      'KALTENG': 'KALIMANTAN TENGAH',
+
+      'KALIMANTAN SELATAN': 'KALIMANTAN SELATAN',
+      'SOUTH KALIMANTAN': 'KALIMANTAN SELATAN',
+      'KALSEL': 'KALIMANTAN SELATAN',
+
+      'KALIMANTAN TIMUR': 'KALIMANTAN TIMUR',
+      'EAST KALIMANTAN': 'KALIMANTAN TIMUR',
+      'KALTIM': 'KALIMANTAN TIMUR',
+
+      'KALIMANTAN UTARA': 'KALIMANTAN UTARA',
+      'NORTH KALIMANTAN': 'KALIMANTAN UTARA',
+      'KALTARA': 'KALIMANTAN UTARA',
+
+      'SULAWESI UTARA': 'SULAWESI UTARA',
+      'NORTH SULAWESI': 'SULAWESI UTARA',
+      'SULUT': 'SULAWESI UTARA',
+
+      'GORONTALO': 'GORONTALO',
+
+      'SULAWESI TENGAH': 'SULAWESI TENGAH',
+      'CENTRAL SULAWESI': 'SULAWESI TENGAH',
+      'SULTENG': 'SULAWESI TENGAH',
+
+      'SULAWESI SELATAN': 'SULAWESI SELATAN',
+      'SOUTH SULAWESI': 'SULAWESI SELATAN',
+      'SULSEL': 'SULAWESI SELATAN',
+
+      'SULAWESI BARAT': 'SULAWESI BARAT',
+      'WEST SULAWESI': 'SULAWESI BARAT',
+      'SULBAR': 'SULAWESI BARAT',
+
+      'SULAWESI TENGGARA': 'SULAWESI TENGGARA',
+      'SOUTHEAST SULAWESI': 'SULAWESI TENGGARA',
+      'SULTRA': 'SULAWESI TENGGARA',
+
+      'BALI': 'BALI',
+
+      'NUSA TENGGARA BARAT': 'NUSA TENGGARA BARAT',
+      'WEST NUSA TENGGARA': 'NUSA TENGGARA BARAT',
+      'NTB': 'NUSA TENGGARA BARAT',
+
+      'NUSA TENGGARA TIMUR': 'NUSA TENGGARA TIMUR',
+      'EAST NUSA TENGGARA': 'NUSA TENGGARA TIMUR',
+      'NTT': 'NUSA TENGGARA TIMUR',
+
+      'MALUKU': 'MALUKU',
+
+      'MALUT': 'MALUKU UTARA',
+      'MALUKU UTARA': 'MALUKU UTARA',
+      'NORTH MALUKU': 'MALUKU UTARA',
+
+      'PAPUA': 'PAPUA',
+      'PAPUA BARAT': 'PAPUA BARAT',
+      'WEST PAPUA': 'PAPUA BARAT',
+      'PAPUA TENGAH': 'PAPUA TENGAH',
+      'CENTRAL PAPUA': 'PAPUA TENGAH',
+      'PAPUA PEGUNUNGAN': 'PAPUA PEGUNUNGAN',
+      'HIGHLAND PAPUA': 'PAPUA PEGUNUNGAN',
+      'PAPUA SELATAN': 'PAPUA SELATAN',
+      'SOUTH PAPUA': 'PAPUA SELATAN',
+      'PAPUA BARAT DAYA': 'PAPUA BARAT DAYA',
+      'SOUTHWEST PAPUA': 'PAPUA BARAT DAYA'
     };
 
     function norm(x) {
@@ -465,17 +575,39 @@
         .trim();
     }
 
-    function pn(x) {
-      let n = norm(x);
-      n = aliases[n] || n;
-      return n
+    function canonicalProvince(x) {
+      const cleaned = norm(x);
+      if (!cleaned) return '';
+      if (CANONICAL_PROVINCES[cleaned]) return CANONICAL_PROVINCES[cleaned];
+
+      if (/\bKEPRI\b/.test(cleaned) || /\bRIAU\s+ISLANDS\b/.test(cleaned) || /\bKEP(ULAUAN)?\s+RIAU\b/.test(cleaned)) {
+        return 'KEPULAUAN RIAU';
+      }
+      if (cleaned === 'RIAU' || cleaned === 'PROVINSI RIAU' || cleaned === 'PROVINCE OF RIAU') {
+        return 'RIAU';
+      }
+
+      const stripped = cleaned
         .replace(/SUMATRA/g, 'SUMATERA')
-        .replace(/BANGKA BELITUNG ISLANDS/g, 'KEPULAUAN BANGKA BELITUNG')
-        .replace(/RIAU ISLANDS/g, 'KEPULAUAN RIAU')
+        .replace(/BANGKA BELITUNG ISLANDS/g, 'BANGKA BELITUNG')
         .replace(/WEST JAVA/g, 'JAWA BARAT')
         .replace(/CENTRAL JAVA/g, 'JAWA TENGAH')
         .replace(/EAST JAVA/g, 'JAWA TIMUR')
-        .replace(/\b(PROVINSI|PROVINCE|DAERAH ISTIMEWA|DI|DKI|DAERAH KHUSUS IBUKOTA|SPECIAL REGION OF|KEPULAUAN|KEP)\b/g, '')
+        .replace(/\b(PROVINSI|PROVINCE|DAERAH ISTIMEWA|DI|DKI|DAERAH KHUSUS IBUKOTA|SPECIAL REGION OF|KEPULAUAN|KEP)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (CANONICAL_PROVINCES[stripped]) return CANONICAL_PROVINCES[stripped];
+      if (CANONICAL_PROVINCES['KEPULAUAN ' + stripped]) return CANONICAL_PROVINCES['KEPULAUAN ' + stripped];
+      return stripped;
+    }
+
+    function pn(x) {
+      const canon = canonicalProvince(x);
+      if (canon === 'KEPULAUAN RIAU') return 'KEPULAUAN RIAU';
+      if (canon === 'RIAU') return 'RIAU';
+      return canon
+        .replace(/\b(DKI|DI|KEPULAUAN)\b/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
     }
@@ -508,7 +640,8 @@
       const used = new Set();
 
       PROVINCE_ORDER.forEach(targetName => {
-        const found = uniqueRaw.find(raw => !used.has(raw) && (norm(raw) === norm(targetName) || pn(raw) === pn(targetName)));
+        const targetKey = canonicalProvince(targetName);
+        const found = uniqueRaw.find(raw => !used.has(raw) && canonicalProvince(raw) === targetKey);
         if (found) {
           ordered.push(found);
           used.add(found);
@@ -568,7 +701,7 @@
     }
 
     function bars(items, max) {
-      return items.map(x => `<div class="line"><span>${esc(x.name)}</span><b>${fmt(x.v)}</b></div><div class="bar"><i style="width:${Math.max(0, Math.min(100, (x.v || 0) / (max || 1) * 100))}%"></i></div>`).join('');
+      return items.map(x => '<div class="line"><span>' + esc(x.name) + '</span><b>' + fmt(x.v) + '</b></div><div class="bar"><i style="width:' + Math.max(0, Math.min(100, (x.v || 0) / (max || 1) * 100)) + '%"></i></div>').join('');
     }
 
     function renderCascade() {
@@ -589,20 +722,22 @@
       };
 
       const scopeTitle = activeDist
-        ? `${activeDist} / ${activeProv}`
+        ? activeDist + ' / ' + activeProv
         : (activeProv || 'NASIONAL');
 
-      $('cascadeScope').textContent = `${scopeTitle} • ${new Set(rows.map(r => r.d)).size} kabupaten/kota`;
+      $('cascadeScope').textContent = scopeTitle + ' - ' + new Set(rows.map(r => r.d)).size + ' kabupaten/kota';
       $('resetMap').hidden = !(clickedProvince || clickedDistrict);
+
+      const extraItems = [
+        [f.labels[f.x], fmt(a[f.x])],
+        [f.labels[f.tpt], fmt(a[f.tpt])],
+        ['Yield TB', ratio(a[f.tb], a[f.trace])],
+        ['Terduga diperiksa diagnosis', ratio(a[f.dx], a[f.s])]
+      ].map(([k, v]) => '<div><small>' + esc(k) + '</small><b>' + esc(v) + '</b></div>').join('');
 
       $('cascade').innerHTML =
         bars([f.trace, f.s, f.dx, f.tb].map(i => ({ name: f.labels[i], v: a[i] })), a[f.trace]) +
-        `<div class="cascade-extra">${[
-          [f.labels[f.x], fmt(a[f.x])],
-          [f.labels[f.tpt], fmt(a[f.tpt])],
-          ['Yield TB', ratio(a[f.tb], a[f.trace])],
-          ['Terduga diperiksa diagnosis', ratio(a[f.dx], a[f.s])]
-        ].map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`;
+        '<div class="cascade-extra">' + extraItems + '</div>';
     }
 
     $('resetMap').onclick = () => {
@@ -625,9 +760,9 @@
       const v = values(a, f);
       const labels = [...f.labels, 'Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)'];
 
-      $('status').textContent = `${rows.length} kabupaten/kota • ${p || 'NASIONAL'}${d ? ' / ' + d : ''}`;
+      $('status').textContent = rows.length + ' kabupaten/kota - ' + (p || 'NASIONAL') + (d ? ' / ' + d : '');
       $('cards').innerHTML = [f.trace, f.x, f.s, f.dx, f.tb, f.tpt, f.labels.length]
-        .map(i => `<div class="kpi"><small>${esc(labels[i])}</small><b>${fmt(v[i])}${i === f.labels.length && v[i] != null ? '%' : ''}</b></div>`)
+        .map(i => '<div class="kpi"><small>' + esc(labels[i]) + '</small><b>' + fmt(v[i]) + (i === f.labels.length && v[i] != null ? '%' : '') + '</b></div>')
         .join('');
 
       renderCascade();
@@ -637,13 +772,13 @@
         .sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
       $('ranking').innerHTML = bars(grouped, Math.max(1, ...grouped.map(x => x.v || 0)));
 
-      const ts = db.targets.filter(x => !p || x.p === p || pn(x.p) === pn(p));
+      const ts = db.targets.filter(x => !p || x.p === p || canonicalProvince(x.p) === canonicalProvince(p));
       const sum = k => ts.some(x => x[k] == null) ? null : ts.reduce((s, x) => s + x[k], 0);
       const t = sum('t'), act = sum('a');
 
       $('target').innerHTML = d
         ? 'Target kabupaten/kota tidak tersedia.'
-        : `<div class="line"><span>Target lokus</span><b>${fmt(sum('l'))}</b></div><p>Target orang: <b>${fmt(t)}</b><br>Realisasi: <b>${fmt(act)}</b></p><h2>${fmt(pct(act, t))}%</h2>${bars([{ name: 'Capaian terhadap target', v: act }], t)}`;
+        : '<div class="line"><span>Target lokus</span><b>' + fmt(sum('l')) + '</b></div><p>Target orang: <b>' + fmt(t) + '</b><br>Realisasi: <b>' + fmt(act) + '</b></p><h2>' + fmt(pct(act, t)) + '%</h2>' + bars([{ name: 'Capaian terhadap target', v: act }], t);
 
       tableRows = [['Provinsi', 'Kabupaten/Kota', ...labels], ...rows.map(r => [r.p, r.d, ...values(r[g], f)])];
       drawTable();
@@ -669,9 +804,9 @@
         if ([...$('district').options].some(o => o.value === d)) $('district').value = d;
         if ([...$('metric').options].some(o => o.value === m)) $('metric').value = m;
         render();
-        $('status').textContent += ' • Data Google Sheets berhasil dimuat';
+        $('status').textContent += ' - Data Google Sheets berhasil dimuat';
       } catch (e) {
-        $('status').textContent = 'Gagal memuat data: ' + e.message + (db ? ' • Menampilkan data terakhir yang berhasil dimuat.' : ' • Periksa akses API dan koneksi internet.');
+        $('status').textContent = 'Gagal memuat data: ' + e.message + (db ? ' - Menampilkan data terakhir yang berhasil dimuat.' : ' - Periksa akses API dan koneksi internet.');
         console.error(e);
       } finally {
         button.disabled = false;
@@ -695,7 +830,7 @@
       $('tablecount').textContent = rows.length + ' wilayah ditampilkan';
       $('table').innerHTML =
         '<table><thead><tr>' +
-        headers.map((h, i) => `<th aria-sort="${i === col ? (sortDir === 1 ? 'ascending' : 'descending') : 'none'}"><button class="sort" data-col="${i}">${esc(h)} <span>${i === col ? (sortDir === 1 ? '^' : 'v') : '-'}</span></button></th>`).join('') +
+        headers.map((h, i) => '<th aria-sort="' + (i === col ? (sortDir === 1 ? 'ascending' : 'descending') : 'none') + '"><button class="sort" data-col="' + i + '">' + esc(h) + ' <span>' + (i === col ? (sortDir === 1 ? '^' : 'v') : '-') + '</span></button></th>').join('') +
         '</tr></thead><tbody>' +
         rows.map(r => '<tr>' + r.map((x, i) => '<td>' + esc(i < 2 ? x : fmt(x)) + '</td>').join('') + '</tr>').join('') +
         '</tbody></table>';
@@ -736,7 +871,15 @@
     };
 
     function shape(f) {
-      return f.properties.shapeName || f.properties.name || '';
+      const p = f && f.properties ? f.properties : {};
+      return p.shapeName || p.name || p.PROVINSI || p.provinsi || p.WADMPR || '';
+    }
+
+    function matchProvinceFeature(feature, dataProvinces) {
+      const geoCanonical = canonicalProvince(shape(feature));
+      if (!geoCanonical) return null;
+      const exactMatches = dataProvinces.filter(n => canonicalProvince(n) === geoCanonical);
+      return exactMatches.length === 1 ? exactMatches[0] : null;
     }
 
     async function boundaries(level) {
@@ -813,12 +956,10 @@
         if (isNational) {
           features = provinces;
           scope = db.data;
-          match = f => {
-            const a = names.filter(n => pn(n) === pn(shape(f)));
-            return a.length === 1 ? a[0] : null;
-          };
+          match = f => matchProvinceFeature(f, names);
         } else {
-          const pf = provinces.find(f => pn(shape(f)) === pn(selectedProv));
+          const targetCanonical = canonicalProvince(selectedProv);
+          const pf = provinces.find(f => canonicalProvince(shape(f)) === targetCanonical);
           if (!pf) throw Error('Batas provinsi belum tersedia untuk ' + selectedProv);
 
           const districtsGeo = await boundaries('ADM2');
@@ -902,7 +1043,7 @@
         }
 
         const missing = [...vals.keys()].filter(n => !matched.has(n));
-        $('mapLegend').innerHTML = '<span>0</span><i></i><span>' + esc(fmt(max)) + '</span><span>• Abu-abu: data tidak tersedia / nama tidak cocok</span>';
+        $('mapLegend').innerHTML = '<span>0</span><i></i><span>' + esc(fmt(max)) + '</span><span>- Abu-abu: data tidak tersedia / nama tidak cocok</span>';
         $('mapNote').textContent =
           (isNational ? 'Klik provinsi untuk melihat detail alur penemuan kasus. ' : 'Klik kabupaten/kota untuk melihat detail alur penemuan kasus. ') +
           matched.size + ' dari ' + vals.size + ' wilayah data cocok dengan batas geoBoundaries.' +
