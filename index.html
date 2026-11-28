@@ -636,13 +636,15 @@
       flex-shrink: 0;
     }
     #map, #map.leaflet-container {
-      flex: 1;
-      height: 270px;
-      min-height: 270px;
+      flex: 1 1 auto;
+      width: 100%;
+      height: 290px;
+      min-height: 290px;
       background: var(--map-bg);
       z-index: 0;
       border-radius: 10px;
       border: 1px solid var(--line);
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1126,7 +1128,7 @@
 
     let db, exportRows = [], tableRows = [], hiddenColumns = new Set(), sortLabel = 'Provinsi', sortDir = 1;
     let clickedProvince = null, clickedDistrict = null;
-    let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
+    let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, currentFitBounds = null, mapResizeObserver = null, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
 
     const $ = id => document.getElementById(id);
     const fmt = x => x == null ? '-' : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(x);
@@ -1268,14 +1270,14 @@
     const provinceSelect = createSearchableSelect('provinceCombo', () => {
       clickedProvince = clickedDistrict = null;
       districts();
-      render();
+      render(true);
     });
     const districtSelect = createSearchableSelect('districtCombo', () => {
       clickedProvince = clickedDistrict = null;
-      render();
+      render(true);
     });
-    const groupSelect = createSearchableSelect('groupCombo', () => { metrics(); render(); });
-    const metricSelect = createSearchableSelect('metricCombo', render);
+    const groupSelect = createSearchableSelect('groupCombo', () => { metrics(); render(false); });
+    const metricSelect = createSearchableSelect('metricCombo', () => render(false));
 
     groupSelect.setOptions([
       { value: 't', label: 'Total (Kontak + Populasi Berisiko)' },
@@ -1458,7 +1460,20 @@
       provinceSelect.setOptions(ordered, 'NASIONAL');
     }
 
-    function setup(d) {
+    function fitMapTightly(bounds) {
+      if (!leafletMap || !bounds || !bounds.isValid()) return;
+      currentFitBounds = bounds;
+      requestAnimationFrame(() => {
+        if (!leafletMap || !currentFitBounds || !currentFitBounds.isValid()) return;
+        leafletMap.invalidateSize({ animate: false });
+        leafletMap.fitBounds(currentFitBounds, {
+          padding: [0, 0],
+          animate: false
+        });
+      });
+    }
+
+    function setup(d, forceMap = false) {
       const add = (a, b) => Number.isFinite(a) && Number.isFinite(b) ? a + b : null;
       d.data = d.data.map(row => ({
         ...row,
@@ -1469,7 +1484,7 @@
       buildProvinceOptions(d.data.map(x => x.p));
       districts();
       metrics();
-      render();
+      render(forceMap);
     }
 
     function districts() {
@@ -1539,6 +1554,7 @@
       clickedProvince = clickedDistrict = null;
       renderCards();
       updateMapHighlight();
+      if (currentFitBounds) fitMapTightly(currentFitBounds);
     };
 
     $('resetFilters').onclick = () => {
@@ -1553,10 +1569,11 @@
       hiddenColumns.clear();
       sortLabel = 'Provinsi';
       sortDir = 1;
-      render();
+      lastExtent = '';
+      render(true);
     };
 
-    function render() {
+    function render(forceMap = false) {
       if (!db) return;
       const p = provinceSelect.value;
       const d = districtSelect.value;
@@ -1590,7 +1607,7 @@
       tableRows = [['Provinsi', 'Kabupaten/Kota', ...labels], ...rows.map(r => [r.p, r.d, ...values(r[g], f)])];
       renderColumnToggles();
       drawTable();
-      drawMap(false);
+      drawMap(forceMap);
     }
 
     function renderColumnToggles() {
@@ -1636,12 +1653,13 @@
           throw new Error('Format data tidak valid');
         }
         const p = provinceSelect.value, d = districtSelect.value, m = metricSelect.value;
-        setup(data);
+        setup(data, false);
         if (provinceSelect.hasValue(p)) provinceSelect.value = p;
         districts();
         if (districtSelect.hasValue(d)) districtSelect.value = d;
         if (metricSelect.hasValue(m)) metricSelect.value = m;
-        render();
+        lastExtent = '';
+        render(true);
       } catch (e) {
         $('date').textContent = 'Gagal memuat: ' + e.message + (db ? ' (menampilkan data terakhir)' : '');
         console.error(e);
@@ -1798,7 +1816,7 @@
       });
     }
 
-    async function drawMap(force) {
+    async function drawMap(force = false) {
       if (!db) return;
       const run = ++mapRun;
       const selectedProv = provinceSelect.value;
@@ -1811,17 +1829,30 @@
         return;
       }
       if (!leafletMap) {
-        $('map').textContent = '';
-        leafletMap = L.map('map', {
+        const mapEl = $('map');
+        mapEl.textContent = '';
+        leafletMap = L.map(mapEl, {
           attributionControl: true,
           zoomControl: false,
+          zoomSnap: 0,
+          zoomDelta: 0.25,
           scrollWheelZoom: false,
           doubleClickZoom: false,
           touchZoom: false,
           boxZoom: false,
           keyboard: false
-        }).setView([-2.5, 118], 4);
+        }).setView([-2.5, 118], 4.5);
         leafletMap.attributionControl.addAttribution('Batas: 38 Provinsi GeoJSON / geoBoundaries');
+
+        if (window.ResizeObserver && !mapResizeObserver) {
+          mapResizeObserver = new ResizeObserver(() => {
+            if (leafletMap && currentFitBounds && currentFitBounds.isValid()) {
+              leafletMap.invalidateSize({ animate: false });
+              leafletMap.fitBounds(currentFitBounds, { padding: [0, 0], animate: false });
+            }
+          });
+          mapResizeObserver.observe(mapEl);
+        }
       }
 
       $('mapNote').textContent = 'Memuat batas wilayah...';
@@ -1919,10 +1950,9 @@
         }).addTo(leafletMap);
 
         const extent = isNational ? 'NASIONAL' : 'PROV:' + selectedProv;
-        if (force || extent !== lastExtent) {
-          leafletMap.invalidateSize();
-          const bounds = provinceExtent || layer.getBounds();
-          if (bounds.isValid()) leafletMap.fitBounds(bounds, { padding: [12, 12] });
+        const bounds = provinceExtent || layer.getBounds();
+        if (force || extent !== lastExtent || !currentFitBounds) {
+          fitMapTightly(bounds);
           lastExtent = extent;
         }
 
@@ -1936,6 +1966,7 @@
         if (run !== mapRun) return;
         if (layer) { layer.remove(); layer = null; }
         lastExtent = '';
+        currentFitBounds = null;
         $('mapLegend').textContent = '';
         $('mapNote').textContent = 'Peta tidak tersedia: ' + e.message + '. Gunakan tabel rincian wilayah.';
       }
