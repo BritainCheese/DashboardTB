@@ -695,31 +695,46 @@
     .target-stat small { display: block; font-size: 11px; }
     .target-stat b { font-size: 15px; color: var(--value); font-variant-numeric: tabular-nums; }
 
+    /* Table Header & Proportional Search + Reset Row */
     .tabletop {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
+    }
+    .tabletop > div:first-child {
+      flex: 0 1 auto;
     }
     .tabletop h2 { margin-bottom: 2px; }
     .table-actions {
       display: flex;
-      align-items: center;
+      align-items: stretch;
       gap: 8px;
-      flex: 1 1 auto;
-      justify-content: flex-end;
-      flex-wrap: wrap;
+      flex: 0 1 390px;
+      max-width: 100%;
     }
-    .table-actions input { width: min(280px, 100%); }
-    #resetFilters {
+    .table-actions #search {
+      flex: 1 1 auto;
       width: auto;
+      min-width: 170px;
+      height: 36px;
+      font-size: 13px;
+    }
+    #resetFilters {
+      flex: 0 0 auto;
+      width: auto;
+      height: 36px;
       margin: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       white-space: nowrap;
       background: var(--btn-sec-bg);
       color: var(--heading);
       border: 1px solid var(--btn-sec-border);
-      padding: 8px 13px;
+      padding: 0 14px;
+      font-size: 13px;
     }
     #resetFilters:hover:not(:disabled) {
       background: var(--btn-sec-hover);
@@ -961,6 +976,8 @@
       .brand { gap: 12px; }
       .brand-logo { width: 44px; height: 44px; }
       .header-inner { gap: 12px; }
+      .table-actions { flex: 1 1 100%; }
+      .table-actions #search { min-width: 0; }
       .kpi:nth-child(1) {
         padding: 13px 14px;
         min-height: 82px;
