@@ -392,6 +392,12 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycby-K0xaIFCQtK-YLdkROMZ-k_v51aLFo5f3Y0N7mptFzoLC7e-2xv_mpILc1NfYPnk2/exec';
 
+    // Option B: 38-province ADM1 GeoJSON sources with geoBoundaries ADM1 fallback
+    const ADM1_38_URLS = [
+      'https://raw.githubusercontent.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces/main/GeoJSON/indonesia-38-provinces.geojson',
+      'https://cdn.jsdelivr.net/gh/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces@main/GeoJSON/indonesia-38-provinces.geojson'
+    ];
+
     let db, exportRows = [], tableRows = [], sortLabel = 'Provinsi', sortDir = 1;
     let clickedProvince = null, clickedDistrict = null;
     let leafletMap, layer, currentMatchFn, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
@@ -475,6 +481,7 @@
       'DKI JAKARTA': 'DKI JAKARTA',
       'JAKARTA RAYA': 'DKI JAKARTA',
       'DAERAH KHUSUS IBUKOTA JAKARTA': 'DKI JAKARTA',
+      'JAKARTA SPECIAL CAPITAL REGION': 'DKI JAKARTA',
 
       'JAWA BARAT': 'JAWA BARAT',
       'WEST JAVA': 'JAWA BARAT',
@@ -586,6 +593,9 @@
       if (cleaned === 'RIAU' || cleaned === 'PROVINSI RIAU' || cleaned === 'PROVINCE OF RIAU') {
         return 'RIAU';
       }
+      if (/\bJAKARTA\b/.test(cleaned)) {
+        return 'DKI JAKARTA';
+      }
 
       const stripped = cleaned
         .replace(/SUMATRA/g, 'SUMATERA')
@@ -622,6 +632,31 @@
     function kind(x) {
       const n = norm(x);
       return /\b(KOTA|CITY)\b/.test(n) ? 'city' : /\b(KAB|KABUPATEN|REGENCY)\b/.test(n) ? 'regency' : '';
+    }
+
+    // Forces GeoJSON feature province names to align with the current dataset's province strings
+    function forceMapCompatibility(features, dataProvinces) {
+      const datasetByCanonical = new Map();
+      dataProvinces.forEach(rawName => {
+        const key = canonicalProvince(rawName);
+        if (key && !datasetByCanonical.has(key)) {
+          datasetByCanonical.set(key, rawName);
+        }
+      });
+
+      return (features || []).map(feature => {
+        const props = { ...(feature && feature.properties ? feature.properties : {}) };
+        const rawGeoName = props.PROVINSI || props.provinsi || props.shapeName || props.name || props.WADMPR || '';
+        const canonKey = canonicalProvince(rawGeoName);
+        const forcedDatasetName = datasetByCanonical.get(canonKey) || rawGeoName;
+
+        props._datasetProvince = forcedDatasetName;
+        props._canonicalProvince = canonKey;
+        if (!props.shapeName) props.shapeName = forcedDatasetName;
+        if (!props.PROVINSI) props.PROVINSI = forcedDatasetName;
+
+        return { ...feature, properties: props };
+      });
     }
 
     function options(el, items, allLabel) {
@@ -872,20 +907,49 @@
 
     function shape(f) {
       const p = f && f.properties ? f.properties : {};
-      return p.shapeName || p.name || p.PROVINSI || p.provinsi || p.WADMPR || '';
+      return p._datasetProvince || p.PROVINSI || p.provinsi || p.shapeName || p.name || p.WADMPR || '';
     }
 
     function matchProvinceFeature(feature, dataProvinces) {
+      const p = feature && feature.properties ? feature.properties : {};
+      if (p._datasetProvince && dataProvinces.includes(p._datasetProvince)) {
+        return p._datasetProvince;
+      }
       const geoCanonical = canonicalProvince(shape(feature));
       if (!geoCanonical) return null;
       const exactMatches = dataProvinces.filter(n => canonicalProvince(n) === geoCanonical);
       return exactMatches.length === 1 ? exactMatches[0] : null;
     }
 
+    async function fetchJsonFirstAvailable(urls) {
+      let lastErr;
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && Array.isArray(data.features) && data.features.length) {
+            return data.features;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Sumber GeoJSON tidak tersedia');
+    }
+
     async function boundaries(level) {
       if (boundaryCache[level]) return boundaryCache[level];
       if (!pending[level]) {
         pending[level] = (async () => {
+          if (level === 'ADM1') {
+            try {
+              const raw38 = await fetchJsonFirstAvailable(ADM1_38_URLS);
+              return boundaryCache.ADM1 = raw38;
+            } catch (e) {
+              console.warn('38-province GeoJSON fallback to geoBoundaries ADM1:', e);
+            }
+          }
           const res = await fetch('https://www.geoboundaries.org/api/current/gbOpen/IDN/' + level + '/');
           if (!res.ok) throw Error('Metadata batas wilayah tidak tersedia');
           const meta = await res.json();
@@ -941,16 +1005,17 @@
       if (!leafletMap) {
         $('map').textContent = '';
         leafletMap = L.map('map', { attributionControl: true }).setView([-2.5, 118], 4);
-        leafletMap.attributionControl.addAttribution('Batas: geoBoundaries (gbOpen)');
+        leafletMap.attributionControl.addAttribution('Batas: 38 Provinsi GeoJSON / geoBoundaries');
       }
 
       $('mapNote').textContent = 'Memuat batas wilayah...';
 
       try {
-        const provinces = await boundaries('ADM1');
+        const rawProvinces = await boundaries('ADM1');
         if (run !== mapRun) return;
 
         const names = [...new Set(db.data.map(r => r.p))];
+        const provinces = forceMapCompatibility(rawProvinces, names);
         let features, scope, match, provinceExtent;
 
         if (isNational) {
@@ -1046,7 +1111,7 @@
         $('mapLegend').innerHTML = '<span>0</span><i></i><span>' + esc(fmt(max)) + '</span><span>- Abu-abu: data tidak tersedia / nama tidak cocok</span>';
         $('mapNote').textContent =
           (isNational ? 'Klik provinsi untuk melihat detail alur penemuan kasus. ' : 'Klik kabupaten/kota untuk melihat detail alur penemuan kasus. ') +
-          matched.size + ' dari ' + vals.size + ' wilayah data cocok dengan batas geoBoundaries.' +
+          matched.size + ' dari ' + vals.size + ' wilayah data cocok dengan batas peta.' +
           (missing.length ? ' Belum cocok: ' + missing.join(', ') + '.' : '');
       } catch (e) {
         if (run !== mapRun) return;
