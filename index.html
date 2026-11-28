@@ -694,42 +694,48 @@
     }
     .tablecount { font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 8px; }
 
-    /* Column Toggle Checkboxes */
+    /* Column Toggle Checkboxes Grid matching reference layout */
     .col-toggles {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 14px;
-      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: auto repeat(5, minmax(0, 1fr));
+      gap: 10px 14px;
+      align-items: start;
+      padding: 12px 14px;
       margin-bottom: 10px;
       background: var(--soft);
       border: 1px solid var(--line);
       border-radius: 10px;
     }
     .col-toggles-title {
-      font-size: 11px;
+      grid-column: 1;
+      grid-row: 1;
+      font-size: 12.5px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-right: 2px;
+      color: var(--heading);
+      padding-top: 2px;
+      padding-right: 4px;
+      white-space: nowrap;
     }
     .col-toggle-item {
       display: inline-flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 7px;
       font-size: 12.5px;
       font-weight: 600;
+      line-height: 1.3;
       color: var(--ink);
       cursor: pointer;
       user-select: none;
     }
+    .col-toggle-item .ui-checkbox {
+      margin-top: 1px;
+    }
 
-    /* Custom Green Checkbox (adapted from Uiverse.io by Galahhad) */
+    /* Custom #00898b Checkbox (adapted from Uiverse.io by Galahhad) */
     .ui-checkbox {
-      --primary-color: #43B178;
+      --primary-color: #00898b;
       --secondary-color: #ffffff;
-      --primary-hover-color: #16AF98;
+      --primary-hover-color: #00a3a6;
       --checkbox-diameter: 20px;
       --checkbox-border-radius: 5px;
       --checkbox-border-color: #bcd4d2;
@@ -738,9 +744,9 @@
       --checkmark-size: 1.2;
     }
     html.dark .ui-checkbox {
-      --primary-color: #16AF98;
-      --secondary-color: #122426;
-      --primary-hover-color: #3ad3bc;
+      --primary-color: #00898b;
+      --secondary-color: #ffffff;
+      --primary-hover-color: #16AF98;
       --checkbox-border-color: #2d5155;
     }
     .ui-checkbox,
@@ -756,7 +762,7 @@
       width: var(--checkbox-diameter);
       height: var(--checkbox-diameter);
       border-radius: var(--checkbox-border-radius);
-      background: var(--secondary-color);
+      background: var(--surface);
       border: var(--checkbox-border-width) var(--checkbox-border-style) var(--checkbox-border-color);
       transition: all 0.3s;
       cursor: pointer;
@@ -883,6 +889,9 @@
       .layout, .panels { grid-template-columns: 1fr; }
       aside { position: static; }
       .layout { padding: 12px; }
+      .col-toggles { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+      .col-toggles-title { grid-column: 1 / -1; }
+      .col-toggle-item { grid-column: auto !important; grid-row: auto !important; }
     }
   </style>
   <script>
@@ -1527,27 +1536,26 @@
     function renderColumnToggles() {
       if (!tableRows.length) return;
       const headers = tableRows[0];
+      const metricCols = headers.slice(2);
+      const splitIndex = Math.ceil(metricCols.length / 2);
+
       $('columnToggles').innerHTML =
         '<span class="col-toggles-title">Kolom:</span>' +
-        headers.map(h =>
-          '<label class="col-toggle-item">' +
+        metricCols.map((h, idx) => {
+          const row = idx < splitIndex ? 1 : 2;
+          const col = (idx < splitIndex ? idx : idx - splitIndex) + 2;
+          return '<label class="col-toggle-item" style="grid-row:' + row + ';grid-column:' + col + '">' +
             '<input type="checkbox" class="ui-checkbox" data-col-name="' + esc(h) + '"' + (!hiddenColumns.has(h) ? ' checked' : '') + '>' +
             '<span>' + esc(h) + '</span>' +
-          '</label>'
-        ).join('');
+          '</label>';
+        }).join('');
     }
 
     $('columnToggles').addEventListener('change', e => {
       const cb = e.target.closest('input.ui-checkbox[data-col-name]');
       if (!cb || !tableRows.length) return;
       const colName = cb.dataset.colName;
-      const headers = tableRows[0];
       if (!cb.checked) {
-        const visibleCount = headers.filter(h => !hiddenColumns.has(h)).length;
-        if (visibleCount <= 1) {
-          cb.checked = true;
-          return;
-        }
         hiddenColumns.add(colName);
       } else {
         hiddenColumns.delete(colName);
@@ -1587,13 +1595,13 @@
       const headers = tableRows[0];
       const visibleIndices = headers
         .map((h, i) => ({ h, i }))
-        .filter(({ h }) => !hiddenColumns.has(h))
+        .filter(({ h, i }) => i < 2 || !hiddenColumns.has(h))
         .map(({ i }) => i);
 
       if (!visibleIndices.length) return;
 
       let col = headers.indexOf(sortLabel);
-      if (col < 0 || hiddenColumns.has(headers[col])) {
+      if (col < 0 || (col >= 2 && hiddenColumns.has(headers[col]))) {
         col = visibleIndices[0];
         sortLabel = headers[col];
         sortDir = col < 2 ? 1 : -1;
