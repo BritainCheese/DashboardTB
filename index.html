@@ -95,6 +95,9 @@
 
     body {
       margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       background: var(--bg);
       color: var(--ink);
       font: 14px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -306,12 +309,14 @@
     }
 
     .layout {
+      flex: 1 0 auto;
+      width: 100%;
       display: grid;
       max-width: 1800px;
-      margin: auto;
+      margin: 0 auto;
       grid-template-columns: 268px minmax(0, 1fr);
       gap: 16px;
-      padding: 16px 20px;
+      padding: 16px 20px 8px;
     }
 
     aside, section, .kpi {
@@ -768,20 +773,6 @@
       --checkbox-border-width: 1px;
       --checkbox-border-style: solid;
       --checkmark-size: 1.2;
-    }
-    html.dark .ui-checkbox {
-      --primary-color: #00898b;
-      --secondary-color: #ffffff;
-      --primary-hover-color: #16AF98;
-      --checkbox-border-color: #2d5155;
-    }
-    .ui-checkbox,
-    .ui-checkbox *,
-    .ui-checkbox *::before,
-    .ui-checkbox *::after {
-      box-sizing: border-box;
-    }
-    .ui-checkbox {
       -webkit-appearance: none;
       -moz-appearance: none;
       appearance: none;
@@ -796,13 +787,20 @@
       margin: 0;
       flex-shrink: 0;
     }
+    html.dark .ui-checkbox {
+      --primary-hover-color: #16AF98;
+      --checkbox-border-color: #2d5155;
+    }
+    .ui-checkbox,
+    .ui-checkbox *,
+    .ui-checkbox *::before,
+    .ui-checkbox *::after {
+      box-sizing: border-box;
+    }
     .ui-checkbox::after {
       content: "";
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       box-shadow: 0 0 0 calc(var(--checkbox-diameter) / 2.5) var(--primary-color);
       border-radius: inherit;
       opacity: 0;
@@ -905,6 +903,19 @@
     th[aria-sort=descending] .sort span { color: var(--heading); }
     th[aria-sort=ascending], th[aria-sort=descending] { background: var(--table-head-active); }
 
+    /* Footer */
+    footer {
+      max-width: 1800px;
+      width: 100%;
+      margin: 4px auto 0;
+      padding: 12px 20px 20px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
     /* Leaflet dark controls & tooltip compatibility */
     html.dark .leaflet-control-zoom a {
       background: var(--surface);
@@ -923,8 +934,6 @@
       border-color: var(--line);
       box-shadow: var(--shadow-md);
     }
-
-    [hidden] { display: none !important; }
 
     @media (max-width: 1120px) {
       .hero-grid { grid-template-columns: 1fr; }
@@ -946,7 +955,8 @@
     @media (max-width: 900px) {
       .layout, .panels { grid-template-columns: 1fr; }
       aside { position: static; }
-      .layout { padding: 12px; }
+      .layout { padding: 12px 12px 6px; }
+      footer { padding: 10px 12px 18px; }
       .col-toggles { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
       .col-toggles-title { grid-column: 1 / -1; }
       .col-toggle-item { grid-column: auto !important; grid-row: auto !important; }
@@ -986,57 +996,24 @@
           <input id="input" type="checkbox">
           <div class="slider round">
             <div class="sun-moon">
-              <svg id="moon-dot-1" class="moon-dot" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-              <svg id="moon-dot-2" class="moon-dot" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-              <svg id="moon-dot-3" class="moon-dot" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-              <svg id="light-ray-1" class="light-ray" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-              <svg id="light-ray-2" class="light-ray" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-              <svg id="light-ray-3" class="light-ray" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-
-              <svg id="cloud-1" class="cloud-dark" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-              <svg id="cloud-2" class="cloud-dark" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-              <svg id="cloud-3" class="cloud-dark" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-              <svg id="cloud-4" class="cloud-light" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-              <svg id="cloud-5" class="cloud-light" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
-              <svg id="cloud-6" class="cloud-light" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50"></circle>
-              </svg>
+              <svg id="moon-dot-1" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="moon-dot-2" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="moon-dot-3" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="light-ray-1" class="light-ray" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="light-ray-2" class="light-ray" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="light-ray-3" class="light-ray" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="cloud-1" class="cloud-dark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="cloud-2" class="cloud-dark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="cloud-3" class="cloud-dark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="cloud-4" class="cloud-light" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="cloud-5" class="cloud-light" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="cloud-6" class="cloud-light" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
             </div>
             <div class="stars">
-              <svg id="star-1" class="star" viewBox="0 0 20 20">
-                <path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path>
-              </svg>
-              <svg id="star-2" class="star" viewBox="0 0 20 20">
-                <path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path>
-              </svg>
-              <svg id="star-3" class="star" viewBox="0 0 20 20">
-                <path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path>
-              </svg>
-              <svg id="star-4" class="star" viewBox="0 0 20 20">
-                <path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path>
-              </svg>
+              <svg id="star-1" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
+              <svg id="star-2" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
+              <svg id="star-3" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
+              <svg id="star-4" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
             </div>
           </div>
         </label>
@@ -1083,8 +1060,8 @@
         <div class="combo-menu" role="listbox"></div>
       </div>
 
-      <button id="download">Unduh CSV</button>
-      <button id="refresh">Muat ulang data</button>
+      <button id="download" type="button">Unduh CSV</button>
+      <button id="refresh" type="button">Muat ulang data</button>
       <p><small>Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</small></p>
     </aside>
 
@@ -1142,6 +1119,8 @@
       </section>
     </main>
   </div>
+
+  <footer>dashboard-tb-ckg v0.1 (initial-release) &#9642; GeoJSON &#9642; GoogleScript</footer>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycby-K0xaIFCQtK-YLdkROMZ-k_v51aLFo5f3Y0N7mptFzoLC7e-2xv_mpILc1NfYPnk2/exec';
