@@ -181,8 +181,12 @@
     }
     header small::before {
       content: "";
+      display: inline-block;
       width: 6px;
+      min-width: 6px;
       height: 6px;
+      min-height: 6px;
+      flex: 0 0 6px;
       border-radius: 50%;
       background: #5ef2c9;
       box-shadow: 0 0 0 3px rgba(94, 242, 201, 0.22);
@@ -531,7 +535,7 @@
     .kpi:nth-child(1) b {
       width: auto;
       margin-top: 0;
-      font-size: clamp(23px, 2.15vw, 29px);
+      font-size: clamp(21px, 2.15vw, 29px);
     }
     .kpi:nth-child(7) b {
       color: var(--kpi-7-val);
@@ -616,6 +620,10 @@
       filter: none;
       transform: none;
       box-shadow: none;
+    }
+    .map-reset-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
     }
     .map-reset-btn svg {
       width: 12px;
@@ -892,7 +900,9 @@
       transform: none;
     }
     .sort:hover { background: var(--table-head-hover); filter: none; transform: none; box-shadow: none; }
-    .sort span { color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+    .sort span { color: var(--muted); white-space: nowrap; flex-shrink: 0; font-size: 10px; }
+    th[aria-sort=ascending] .sort span,
+    th[aria-sort=descending] .sort span { color: var(--heading); }
     th[aria-sort=ascending], th[aria-sort=descending] { background: var(--table-head-active); }
 
     /* Leaflet dark controls & tooltip compatibility */
@@ -919,10 +929,19 @@
     @media (max-width: 1120px) {
       .hero-grid { grid-template-columns: 1fr; }
       .cards {
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        grid-template-rows: auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto repeat(3, minmax(0, 1fr));
       }
-      .kpi:nth-child(1) { grid-column: auto; flex-direction: column; align-items: flex-start; }
+      .kpi:nth-child(1) {
+        grid-column: span 2;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .kpi:nth-child(1) b {
+        width: auto;
+        margin-top: 0;
+      }
     }
     @media (max-width: 900px) {
       .layout, .panels { grid-template-columns: 1fr; }
@@ -936,6 +955,13 @@
       .brand { gap: 12px; }
       .brand-logo { width: 44px; height: 44px; }
       .header-inner { gap: 12px; }
+      .kpi:nth-child(1) {
+        padding: 13px 14px;
+        min-height: 82px;
+      }
+      .kpi:nth-child(1) b {
+        font-size: 21px;
+      }
     }
   </style>
   <script>
@@ -1066,10 +1092,10 @@
       <div class="hero-grid">
         <section>
           <div class="map-head">
-            <h2>Distribusi geografis</h2>
+            <h2>Distribusi</h2>
             <div class="map-head-right">
               <span id="mapBadge" class="map-badge">Level: Provinsi</span>
-              <button id="resetMap" type="button" class="map-reset-btn" title="Reset pilihan peta" hidden>
+              <button id="resetMap" type="button" class="map-reset-btn" title="Reset pilihan peta">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 10a7 7 0 1 0 2.05-4.95L3 7"/>
                   <path d="M3 3v4h4"/>
@@ -1507,7 +1533,7 @@
       const isNational = !selectedProv;
       const hasMapClick = Boolean(clickedProvince || clickedDistrict);
 
-      $('resetMap').hidden = !hasMapClick;
+      $('resetMap').disabled = !hasMapClick;
 
       if (clickedDistrict) {
         $('mapBadge').textContent = 'Sorotan: ' + clickedDistrict;
@@ -1536,6 +1562,7 @@
     }
 
     $('resetMap').onclick = () => {
+      if (!clickedProvince && !clickedDistrict) return;
       clickedProvince = clickedDistrict = null;
       renderCards();
       updateMapHighlight();
@@ -1687,7 +1714,7 @@
         visibleIndices.map(i => {
           const h = headers[i];
           const textCls = i < 2 ? ' class="col-text"' : '';
-          return '<th' + textCls + ' aria-sort="' + (i === col ? (sortDir === 1 ? 'ascending' : 'descending') : 'none') + '"><button class="sort" data-col="' + i + '">' + esc(h) + ' <span>' + (i === col ? (sortDir === 1 ? '^' : 'v') : '-') + '</span></button></th>';
+          return '<th' + textCls + ' aria-sort="' + (i === col ? (sortDir === 1 ? 'ascending' : 'descending') : 'none') + '"><button class="sort" data-col="' + i + '">' + esc(h) + ' <span>' + (i === col ? (sortDir === 1 ? '▲' : '▼') : '⇅') + '</span></button></th>';
         }).join('') +
         '</tr></thead><tbody>' +
         rows.map(r => '<tr>' + visibleIndices.map(i => {
