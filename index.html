@@ -4,134 +4,383 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Dashboard Tracing TB CKG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
   <style>
     :root {
       --deep: #007377;
+      --deep-dark: #00585b;
       --teal: #16AF98;
       --green: #43B178;
       --cyan: #06B3BC;
       --orange: #E4872D;
-      --ink: #183c40;
-      --muted: #60777a;
-      --line: #dce9e8;
+      --ink: #14363a;
+      --muted: #587275;
+      --line: #d6e6e4;
+      --surface: #ffffff;
+      --bg: #eef5f4;
+      --soft: #f4faf9;
+      --shadow-sm: 0 2px 8px rgba(0, 115, 119, 0.05);
+      --shadow-md: 0 8px 24px rgba(0, 115, 119, 0.08);
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      background: #f1f6f5;
+      background: var(--bg);
       color: var(--ink);
-      font: 14px system-ui, -apple-system, sans-serif;
+      font: 14px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
+
     header {
-      background: linear-gradient(110deg, var(--deep), #008b8c);
+      background: linear-gradient(120deg, var(--deep-dark) 0%, var(--deep) 52%, #009294 100%);
       color: white;
-      padding: 24px clamp(18px, 3vw, 48px);
+      padding: 22px clamp(18px, 3vw, 44px);
       border-bottom: 4px solid var(--teal);
+      box-shadow: 0 4px 18px rgba(0, 88, 91, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -80px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(22, 175, 152, 0.24) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-inner {
+      max-width: 1756px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
     }
     h1 {
-      margin: 0 0 6px;
-      font-size: clamp(20px, 2.4vw, 29px);
-      letter-spacing: -0.5px;
+      margin: 0 0 4px;
+      font-size: clamp(20px, 2.2vw, 27px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
     }
     h2 {
-      font-size: 16px;
-      margin: 0 0 15px;
-      letter-spacing: -0.2px;
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 14px;
+      letter-spacing: -0.015em;
       color: var(--deep);
     }
     small { color: var(--muted); }
-    header small { color: #e4f5f5; }
+    header small {
+      color: #dff4f3;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    header small::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #5ef2c9;
+      box-shadow: 0 0 0 3px rgba(94, 242, 201, 0.22);
+    }
 
     .layout {
       display: grid;
       max-width: 1800px;
       margin: auto;
-      grid-template-columns: 250px minmax(0, 1fr);
-      gap: 20px;
-      padding: 22px;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: 18px;
+      padding: 20px;
     }
+
     aside, section, .kpi {
-      background: white;
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      box-shadow: 0 3px 12px #00737709;
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
     }
+
     aside {
       align-self: start;
       position: sticky;
       top: 16px;
       padding: 18px;
+      z-index: 20;
     }
+    aside h2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 4px;
+    }
+
     label {
       display: block;
-      font-weight: 600;
-      font-size: 12px;
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--muted);
-      margin: 18px 0 5px;
+      margin: 14px 0 6px;
     }
-    select, input, button {
+
+    input, button {
       width: 100%;
-      padding: 10px;
-      border-radius: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
       font: inherit;
       min-width: 0;
     }
-    select, input {
-      background: #f8fbfa;
-      border: 1px solid #c9dcda;
+
+    input {
+      background: var(--soft);
+      border: 1px solid #c3d8d6;
       color: var(--ink);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
-    #province option[value=""] {
+    input:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: #ffffff;
+    }
+    input:focus, button:focus-visible {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(6, 179, 188, 0.18);
+    }
+    input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: #eef3f2;
+    }
+
+    /* Searchable Combobox */
+    .combo {
+      position: relative;
+      width: 100%;
+    }
+    .combo-control {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .combo-input {
+      padding-right: 34px;
+      font-size: 13px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+    }
+    .combo-input.is-national {
+      color: var(--deep);
       font-weight: 700;
+    }
+    .combo-chevron {
+      position: absolute;
+      right: 10px;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    .combo.open .combo-chevron {
+      transform: rotate(180deg);
       color: var(--deep);
     }
-    select:focus, input:focus, button:focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 2px;
+    .combo-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 5px);
+      max-height: 240px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #bcd4d2;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(10, 56, 60, 0.16);
+      z-index: 100;
+      padding: 4px;
+      display: none;
     }
+    .combo.open .combo-menu {
+      display: block;
+    }
+    .combo-option {
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.12s ease;
+    }
+    .combo-option:hover,
+    .combo-option.active {
+      background: #e3f4f1;
+      color: var(--deep-dark);
+    }
+    .combo-option.selected {
+      background: #d5efea;
+      color: var(--deep-dark);
+      font-weight: 700;
+    }
+    .combo-option.is-all {
+      font-weight: 700;
+      color: var(--deep);
+      border-bottom: 1px solid #e7f1ef;
+      margin-bottom: 2px;
+    }
+    .combo-empty {
+      padding: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
     button {
       cursor: pointer;
-      background: var(--deep);
+      background: linear-gradient(135deg, var(--deep), #00898b);
       color: white;
       border: 0;
-      font-weight: 600;
-      margin-top: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 10px;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
-    button:hover { filter: brightness(0.95); }
+    button:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 115, 119, 0.2);
+    }
+    button:active:not(:disabled) { transform: translateY(0); }
     button:disabled { opacity: 0.55; cursor: wait; }
-    #download { background: #e6f5f2; color: var(--deep); }
+    #download {
+      background: #e4f4f1;
+      color: var(--deep);
+      border: 1px solid #c3e2dc;
+      margin-top: 16px;
+    }
+    #download:hover:not(:disabled) {
+      background: #d6ede8;
+      box-shadow: none;
+    }
 
     main { min-width: 0; }
-    #status { padding: 0 0 12px; color: var(--muted); font-size: 12px; }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+    }
+    #status {
+      color: var(--deep-dark);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .scope-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff3e6;
+      border: 1px solid #f4cfa8;
+      color: #9e520c;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .scope-pill button {
+      width: auto;
+      margin: 0;
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 99px;
+      background: var(--orange);
+      color: #fff;
+    }
+
+    /* Top Hero: Map Left + Compact KPI Grid Right */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: stretch;
+    }
+    .hero-grid > section {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+    }
 
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 15px;
+      align-content: start;
     }
     .kpi {
-      padding: 13px 14px;
-      border-top: 4px solid var(--deep);
+      padding: 11px 13px;
+      border-top: 3.5px solid var(--deep);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
     }
     .kpi:nth-child(2), .kpi:nth-child(4) { border-top-color: var(--cyan); }
     .kpi:nth-child(3) { border-top-color: var(--teal); }
     .kpi:nth-child(5), .kpi:nth-child(6) { border-top-color: var(--green); }
-    .kpi:nth-child(7) { border-top-color: var(--orange); }
-    .kpi b {
-      display: block;
-      margin: 8px 0;
-      font-size: clamp(19px, 2vw, 26px);
-      color: var(--deep);
-      font-variant-numeric: tabular-nums;
+    .kpi:nth-child(7) {
+      border-top-color: var(--orange);
+      grid-column: span 2;
+      background: linear-gradient(135deg, #ffffff 65%, #fff9f2 100%);
     }
     .kpi small {
       display: block;
-      min-height: 32px;
-      line-height: 1.35;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .kpi b {
+      display: block;
+      margin-top: 5px;
+      font-size: clamp(18px, 1.65vw, 23px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--deep);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi:nth-child(7) b {
+      color: #c56812;
     }
 
     .panels {
@@ -141,113 +390,106 @@
     }
     section {
       padding: 18px;
-      margin-bottom: 15px;
+      margin-bottom: 16px;
       min-width: 0;
     }
 
     .bar {
-      height: 10px;
-      background: #e7f1ef;
-      border-radius: 6px;
+      height: 9px;
+      background: #e5f0ee;
+      border-radius: 99px;
       overflow: hidden;
-      margin: 5px 0 13px;
+      margin: 5px 0 12px;
     }
     .bar i {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, var(--cyan), var(--teal));
-      border-radius: 6px;
+      background: linear-gradient(90deg, var(--cyan), var(--teal), var(--deep));
+      border-radius: 99px;
+      transition: width 0.35s ease;
     }
-    #cascade .bar:nth-of-type(8) i { background: var(--green); }
-    #target .bar i { background: var(--orange); }
+    #target .bar i { background: linear-gradient(90deg, #f3a556, var(--orange)); }
     .line {
       display: flex;
       justify-content: space-between;
+      align-items: baseline;
       gap: 8px;
       font-size: 13px;
     }
-
-    .cascade-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .cascade-head h2 { margin: 0; }
-    .cascade-head button {
-      width: auto;
-      margin: 0;
-      padding: 6px 10px;
-      font-size: 12px;
-      background: #e6f5f2;
-      color: var(--deep);
-    }
-    .cascade-scope {
-      color: var(--deep);
-      font-weight: 700;
-      margin: 12px 0;
-    }
-    .cascade-extra {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 12px 0;
-    }
-    .cascade-extra div {
-      background: #eef7f5;
-      padding: 10px;
-      border-radius: 8px;
-    }
-    .cascade-extra b {
-      display: block;
-      color: var(--deep);
-      font-size: 18px;
-      margin-top: 4px;
-    }
+    .line b { font-variant-numeric: tabular-nums; color: var(--deep-dark); }
 
     .map-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 10px;
     }
     .map-head h2 { margin: 0; }
     .map-badge {
       font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
+      font-weight: 700;
+      padding: 4px 11px;
       border-radius: 99px;
-      background: #e6f5f2;
+      background: #e4f4f1;
       color: var(--deep);
+      border: 1px solid #c5e3dd;
     }
     #map {
-      height: 420px;
-      background: #edf5f4;
+      flex: 1;
+      min-height: 365px;
+      background: #e9f3f2;
       z-index: 0;
-      border-radius: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--muted);
     }
-    .map-note { display: block; margin-top: 8px; }
+    .map-note { display: block; margin-top: 8px; font-size: 12px; }
     .map-legend {
       display: flex;
       gap: 8px;
       align-items: center;
       flex-wrap: wrap;
-      font-size: 11px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
       margin-top: 10px;
     }
     .map-legend i {
       display: inline-block;
-      width: 100px;
+      width: 110px;
       height: 9px;
-      border-radius: 4px;
+      border-radius: 99px;
       background: linear-gradient(90deg, #dff3ef, #16AF98, #007377);
+      border: 1px solid #c3ded9;
     }
+
+    #ranking { max-height: 290px; padding-right: 4px; }
+    .target-pct {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--orange);
+      margin: 8px 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .target-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .target-stat {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .target-stat small { display: block; font-size: 11px; }
+    .target-stat b { font-size: 15px; color: var(--deep-dark); font-variant-numeric: tabular-nums; }
 
     .tabletop {
       display: flex;
@@ -256,10 +498,12 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .tabletop h2 { margin-bottom: 4px; }
-    .tabletop input { width: min(290px, 100%); }
-    .tablecount { font-size: 12px; color: var(--muted); margin: 12px 0 6px; }
-    .scroll { overflow: auto; max-height: 480px; border-radius: 7px; }
+    .tabletop h2 { margin-bottom: 2px; }
+    .tabletop input { width: min(300px, 100%); }
+    .tablecount { font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 8px; }
+    .scroll { overflow: auto; max-height: 480px; border-radius: 9px; border: 1px solid var(--line); }
+    #ranking.scroll { border: 0; border-radius: 0; }
+
     table {
       border-collapse: collapse;
       width: 100%;
@@ -269,67 +513,100 @@
     }
     td, th {
       text-align: right;
-      padding: 10px;
-      border-bottom: 1px solid #e5ecec;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e6efef;
     }
     td:first-child, th:first-child,
     td:nth-child(2), th:nth-child(2) { text-align: left; }
     th {
       position: sticky;
       top: 0;
-      background: #e4f3f0;
+      background: #e3f2ef;
       z-index: 1;
       padding: 0;
     }
-    tbody tr:nth-child(even) { background: #f5faf9; }
-    tbody tr:hover { background: #e1f4f0; }
+    tbody tr:nth-child(even) { background: #f7fbfa; }
+    tbody tr:hover { background: #dff2ee; }
     .sort {
       margin: 0;
       width: 100%;
       background: transparent;
-      color: var(--deep);
+      color: var(--deep-dark);
       font-size: 12px;
+      font-weight: 700;
       text-align: inherit;
-      padding: 12px 10px;
+      padding: 11px 12px;
       border-radius: 0;
       white-space: nowrap;
+      box-shadow: none;
+      transform: none;
     }
+    .sort:hover { background: #d4ece7; filter: none; transform: none; box-shadow: none; }
     .sort span { margin-left: 5px; color: #527d7e; }
-    th[aria-sort=ascending], th[aria-sort=descending] { background: #ccece6; }
+    th[aria-sort=ascending], th[aria-sort=descending] { background: #c9ebe4; }
 
     [hidden] { display: none !important; }
+
+    @media (max-width: 1120px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+      .kpi:nth-child(7) { grid-column: auto; }
+    }
     @media (max-width: 900px) {
       .layout, .panels { grid-template-columns: 1fr; }
       aside { position: static; }
       .layout { padding: 12px; }
-      .cards { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Dashboard Tracing TB Terintegrasi CKG</h1>
-    <small id="date">Memuat data...</small>
+    <div class="header-inner">
+      <div>
+        <h1>Dashboard Tracing TB Terintegrasi CKG</h1>
+        <small id="date">Memuat data...</small>
+      </div>
+    </div>
   </header>
 
   <div class="layout">
     <aside>
       <h2>Filter data</h2>
-      <label for="province">Provinsi</label>
-      <select id="province"></select>
+      <label for="provinceInput">Provinsi</label>
+      <div class="combo" id="provinceCombo">
+        <div class="combo-control">
+          <input id="provinceInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari provinsi..." role="combobox" aria-expanded="false" aria-autocomplete="list">
+          <svg class="combo-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="combo-menu" role="listbox"></div>
+      </div>
 
-      <label for="district">Kabupaten/Kota</label>
-      <select id="district"></select>
+      <label for="districtInput">Kabupaten/Kota</label>
+      <div class="combo" id="districtCombo">
+        <div class="combo-control">
+          <input id="districtInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari kabupaten/kota..." role="combobox" aria-expanded="false" aria-autocomplete="list">
+          <svg class="combo-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="combo-menu" role="listbox"></div>
+      </div>
 
-      <label for="group">Populasi</label>
-      <select id="group">
-        <option value="t">Total (Kontak + Populasi Berisiko)</option>
-        <option value="c">Kontak serumah dan erat</option>
-        <option value="r">Populasi berisiko</option>
-      </select>
+      <label for="groupInput">Populasi</label>
+      <div class="combo" id="groupCombo">
+        <div class="combo-control">
+          <input id="groupInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari populasi..." role="combobox" aria-expanded="false" aria-autocomplete="list">
+          <svg class="combo-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="combo-menu" role="listbox"></div>
+      </div>
 
-      <label for="metric">Indikator peta / peringkat</label>
-      <select id="metric"></select>
+      <label for="metricInput">Indikator peta / peringkat</label>
+      <div class="combo" id="metricCombo">
+        <div class="combo-control">
+          <input id="metricInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari indikator..." role="combobox" aria-expanded="false" aria-autocomplete="list">
+          <svg class="combo-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="combo-menu" role="listbox"></div>
+      </div>
 
       <button id="download">Unduh CSV</button>
       <button id="refresh">Muat ulang data</button>
@@ -337,10 +614,15 @@
     </aside>
 
     <main>
-      <div id="status"></div>
-      <div class="cards" id="cards"></div>
+      <div class="status-bar">
+        <div id="status"></div>
+        <div id="mapSelectionPill" class="scope-pill" hidden>
+          <span id="mapSelectionText"></span>
+          <button id="resetMap" type="button">Reset pilihan peta</button>
+        </div>
+      </div>
 
-      <div class="panels">
+      <div class="hero-grid">
         <section>
           <div class="map-head">
             <h2>Distribusi geografis</h2>
@@ -348,18 +630,10 @@
           </div>
           <div id="map">Memuat peta...</div>
           <div id="mapLegend" class="map-legend"></div>
-          <small id="mapNote" class="map-note" aria-live="polite">Klik wilayah pada peta untuk melihat detail alur penemuan kasus.</small>
+          <small id="mapNote" class="map-note" aria-live="polite">Klik wilayah pada peta untuk menyoroti ringkasan indikator.</small>
         </section>
 
-        <section>
-          <div class="cascade-head">
-            <h2>Alur penemuan kasus</h2>
-            <button id="resetMap" hidden>Kembali ke filter</button>
-          </div>
-          <p id="cascadeScope" class="cascade-scope" aria-live="polite"></p>
-          <div id="cascade"></div>
-          <small>Rontgen dan TPT adalah indikator paralel, bukan tahapan berurutan.</small>
-        </section>
+        <div class="cards" id="cards"></div>
       </div>
 
       <div class="panels">
@@ -392,7 +666,6 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycby-K0xaIFCQtK-YLdkROMZ-k_v51aLFo5f3Y0N7mptFzoLC7e-2xv_mpILc1NfYPnk2/exec';
 
-    // Option B: 38-province ADM1 GeoJSON sources with geoBoundaries ADM1 fallback
     const ADM1_38_URLS = [
       'https://raw.githubusercontent.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces/main/GeoJSON/indonesia-38-provinces.geojson',
       'https://cdn.jsdelivr.net/gh/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces@main/GeoJSON/indonesia-38-provinces.geojson'
@@ -406,6 +679,220 @@
     const fmt = x => x == null ? '-' : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(x);
     const pct = (a, b) => a == null || !b ? null : 100 * a / b;
     const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+    /* Reusable Searchable Dropdown Controller */
+    function createSearchableSelect(comboId, onChange) {
+      const root = $(comboId);
+      const input = root.querySelector('.combo-input');
+      const menu = root.querySelector('.combo-menu');
+      let items = [];
+      let selectedValue = '';
+      let activeIndex = -1;
+      let isOpen = false;
+
+      function getSelectedItem() {
+        return items.find(it => it.value === selectedValue) || items[0] || { value: '', label: '' };
+      }
+
+      function syncInputText() {
+        const sel = getSelectedItem();
+        input.value = sel ? sel.label : '';
+        input.classList.toggle('is-national', sel && sel.value === '' && comboId === 'provinceCombo');
+      }
+
+      function renderMenu(filterText = '') {
+        const q = filterText.trim().toLocaleLowerCase('id');
+        const filtered = q
+          ? items.filter(it => it.label.toLocaleLowerCase('id').includes(q))
+          : items;
+
+        if (!filtered.length) {
+          menu.innerHTML = '<div class="combo-empty">Tidak ada hasil yang cocok</div>';
+          activeIndex = -1;
+          return;
+        }
+
+        menu.innerHTML = filtered.map((it, idx) => {
+          const classes = ['combo-option'];
+          if (it.value === selectedValue) classes.push('selected');
+          if (it.isAll) classes.push('is-all');
+          if (idx === activeIndex) classes.push('active');
+          return '<div class="' + classes.join(' ') + '" role="option" data-val="' + esc(it.value) + '" data-idx="' + idx + '">' + esc(it.label) + '</div>';
+        }).join('');
+      }
+
+      function openMenu(showAll = true) {
+        if (input.disabled) return;
+        document.querySelectorAll('.combo.open').forEach(el => {
+          if (el !== root) el.classList.remove('open');
+        });
+        isOpen = true;
+        root.classList.add('open');
+        input.setAttribute('aria-expanded', 'true');
+        renderMenu(showAll ? '' : input.value);
+        const selEl = menu.querySelector('.combo-option.selected');
+        if (selEl) selEl.scrollIntoView({ block: 'nearest' });
+      }
+
+      function closeMenu(restore = true) {
+        if (!isOpen) return;
+        isOpen = false;
+        activeIndex = -1;
+        root.classList.remove('open');
+        input.setAttribute('aria-expanded', 'false');
+        if (restore) syncInputText();
+      }
+
+      function selectValue(val, triggerChange = true) {
+        const found = items.find(it => it.value === val);
+        if (!found) return;
+        const changed = selectedValue !== found.value;
+        selectedValue = found.value;
+        syncInputText();
+        closeMenu(false);
+        if (changed && triggerChange && onChange) onChange(selectedValue);
+      }
+
+      input.addEventListener('focus', () => {
+        input.select();
+        openMenu(true);
+      });
+
+      input.addEventListener('click', () => {
+        if (!isOpen) openMenu(true);
+      });
+
+      input.addEventListener('input', () => {
+        if (!isOpen) {
+          isOpen = true;
+          root.classList.add('open');
+          input.setAttribute('aria-expanded', 'true');
+        }
+        activeIndex = 0;
+        renderMenu(input.value);
+      });
+
+      input.addEventListener('keydown', e => {
+        const opts = [...menu.querySelectorAll('.combo-option')];
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (!isOpen) { openMenu(true); return; }
+          if (opts.length) {
+            activeIndex = (activeIndex + 1) % opts.length;
+            renderMenu(input.value === getSelectedItem().label ? '' : input.value);
+            const act = menu.querySelector('.combo-option.active');
+            if (act) act.scrollIntoView({ block: 'nearest' });
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!isOpen) { openMenu(true); return; }
+          if (opts.length) {
+            activeIndex = (activeIndex - 1 + opts.length) % opts.length;
+            renderMenu(input.value === getSelectedItem().label ? '' : input.value);
+            const act = menu.querySelector('.combo-option.active');
+            if (act) act.scrollIntoView({ block: 'nearest' });
+          }
+        } else if (e.key === 'Enter') {
+          if (isOpen && opts.length) {
+            e.preventDefault();
+            const target = opts[activeIndex >= 0 ? activeIndex : 0];
+            if (target) selectValue(target.dataset.val, true);
+          }
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeMenu(true);
+          input.blur();
+        }
+      });
+
+      menu.addEventListener('mousedown', e => {
+        const opt = e.target.closest('.combo-option');
+        if (!opt) return;
+        e.preventDefault();
+        selectValue(opt.dataset.val, true);
+      });
+
+      document.addEventListener('click', e => {
+        if (!root.contains(e.target)) closeMenu(true);
+      });
+
+      return {
+        setOptions(list, allLabel = null) {
+          items = [];
+          if (allLabel !== null) {
+            items.push({ value: '', label: allLabel, isAll: true });
+          }
+          list.forEach(entry => {
+            if (typeof entry === 'string') {
+              items.push({ value: entry, label: entry, isAll: false });
+            } else {
+              items.push({ value: entry.value, label: entry.label, isAll: false });
+            }
+          });
+          if (!items.some(it => it.value === selectedValue)) {
+            selectedValue = items.length ? items[0].value : '';
+          }
+          syncInputText();
+        },
+        get value() {
+          return selectedValue;
+        },
+        set value(val) {
+          if (items.some(it => it.value === val)) {
+            selectedValue = val;
+            syncInputText();
+          }
+        },
+        get selectedLabel() {
+          return getSelectedItem().label;
+        },
+        get selectedIndex() {
+          return items.findIndex(it => it.value === selectedValue);
+        },
+        set selectedIndex(idx) {
+          if (items[idx]) {
+            selectedValue = items[idx].value;
+            syncInputText();
+          }
+        },
+        hasValue(val) {
+          return items.some(it => it.value === val);
+        },
+        set disabled(flag) {
+          input.disabled = !!flag;
+          if (flag) closeMenu(true);
+        }
+      };
+    }
+
+    const provinceSelect = createSearchableSelect('provinceCombo', () => {
+      clickedProvince = null;
+      clickedDistrict = null;
+      districts();
+      render();
+    });
+
+    const districtSelect = createSearchableSelect('districtCombo', () => {
+      clickedProvince = null;
+      clickedDistrict = null;
+      render();
+    });
+
+    const groupSelect = createSearchableSelect('groupCombo', () => {
+      metrics();
+      render();
+    });
+
+    const metricSelect = createSearchableSelect('metricCombo', () => {
+      render();
+    });
+
+    groupSelect.setOptions([
+      { value: 't', label: 'Total (Kontak + Populasi Berisiko)' },
+      { value: 'c', label: 'Kontak serumah dan erat' },
+      { value: 'r', label: 'Populasi berisiko' }
+    ]);
+    groupSelect.value = 't';
 
     const PROVINCE_ORDER = [
       'ACEH', 'SUMATERA UTARA', 'SUMATERA BARAT', 'RIAU', 'KEPULAUAN RIAU', 'JAMBI',
@@ -437,128 +924,97 @@
     const CANONICAL_PROVINCES = {
       'NASIONAL': 'NASIONAL',
       'NATIONAL': 'NASIONAL',
-
       'ACEH': 'ACEH',
       'DI ACEH': 'ACEH',
       'DAERAH ISTIMEWA ACEH': 'ACEH',
-
       'SUMATERA UTARA': 'SUMATERA UTARA',
       'SUMATRA UTARA': 'SUMATERA UTARA',
       'NORTH SUMATRA': 'SUMATERA UTARA',
       'SUMUT': 'SUMATERA UTARA',
-
       'SUMATERA BARAT': 'SUMATERA BARAT',
       'SUMATRA BARAT': 'SUMATERA BARAT',
       'WEST SUMATRA': 'SUMATERA BARAT',
       'SUMBAR': 'SUMATERA BARAT',
-
       'RIAU': 'RIAU',
-
       'KEPULAUAN RIAU': 'KEPULAUAN RIAU',
       'KEPRI': 'KEPULAUAN RIAU',
       'KEP RIAU': 'KEPULAUAN RIAU',
       'KEPULAUAN RIAU ISLANDS': 'KEPULAUAN RIAU',
       'RIAU ISLANDS': 'KEPULAUAN RIAU',
-
       'JAMBI': 'JAMBI',
-
       'SUMATERA SELATAN': 'SUMATERA SELATAN',
       'SUMATRA SELATAN': 'SUMATERA SELATAN',
       'SOUTH SUMATRA': 'SUMATERA SELATAN',
       'SUMSEL': 'SUMATERA SELATAN',
-
       'BANGKA BELITUNG': 'KEPULAUAN BANGKA BELITUNG',
       'KEPULAUAN BANGKA BELITUNG': 'KEPULAUAN BANGKA BELITUNG',
       'KEP BANGKA BELITUNG': 'KEPULAUAN BANGKA BELITUNG',
       'BANGKA BELITUNG ISLANDS': 'KEPULAUAN BANGKA BELITUNG',
       'BABEL': 'KEPULAUAN BANGKA BELITUNG',
-
       'BENGKULU': 'BENGKULU',
       'LAMPUNG': 'LAMPUNG',
       'BANTEN': 'BANTEN',
-
       'JAKARTA': 'DKI JAKARTA',
       'DKI JAKARTA': 'DKI JAKARTA',
       'JAKARTA RAYA': 'DKI JAKARTA',
       'DAERAH KHUSUS IBUKOTA JAKARTA': 'DKI JAKARTA',
       'JAKARTA SPECIAL CAPITAL REGION': 'DKI JAKARTA',
-
       'JAWA BARAT': 'JAWA BARAT',
       'WEST JAVA': 'JAWA BARAT',
       'JABAR': 'JAWA BARAT',
-
       'JAWA TENGAH': 'JAWA TENGAH',
       'CENTRAL JAVA': 'JAWA TENGAH',
       'JATENG': 'JAWA TENGAH',
-
       'DIY': 'DI YOGYAKARTA',
       'DI YOGYAKARTA': 'DI YOGYAKARTA',
       'DAERAH ISTIMEWA YOGYAKARTA': 'DI YOGYAKARTA',
       'YOGYAKARTA': 'DI YOGYAKARTA',
       'SPECIAL REGION OF YOGYAKARTA': 'DI YOGYAKARTA',
-
       'JAWA TIMUR': 'JAWA TIMUR',
       'EAST JAVA': 'JAWA TIMUR',
       'JATIM': 'JAWA TIMUR',
-
       'KALIMANTAN BARAT': 'KALIMANTAN BARAT',
       'WEST KALIMANTAN': 'KALIMANTAN BARAT',
       'KALBAR': 'KALIMANTAN BARAT',
-
       'KALIMANTAN TENGAH': 'KALIMANTAN TENGAH',
       'CENTRAL KALIMANTAN': 'KALIMANTAN TENGAH',
       'KALTENG': 'KALIMANTAN TENGAH',
-
       'KALIMANTAN SELATAN': 'KALIMANTAN SELATAN',
       'SOUTH KALIMANTAN': 'KALIMANTAN SELATAN',
       'KALSEL': 'KALIMANTAN SELATAN',
-
       'KALIMANTAN TIMUR': 'KALIMANTAN TIMUR',
       'EAST KALIMANTAN': 'KALIMANTAN TIMUR',
       'KALTIM': 'KALIMANTAN TIMUR',
-
       'KALIMANTAN UTARA': 'KALIMANTAN UTARA',
       'NORTH KALIMANTAN': 'KALIMANTAN UTARA',
       'KALTARA': 'KALIMANTAN UTARA',
-
       'SULAWESI UTARA': 'SULAWESI UTARA',
       'NORTH SULAWESI': 'SULAWESI UTARA',
       'SULUT': 'SULAWESI UTARA',
-
       'GORONTALO': 'GORONTALO',
-
       'SULAWESI TENGAH': 'SULAWESI TENGAH',
       'CENTRAL SULAWESI': 'SULAWESI TENGAH',
       'SULTENG': 'SULAWESI TENGAH',
-
       'SULAWESI SELATAN': 'SULAWESI SELATAN',
       'SOUTH SULAWESI': 'SULAWESI SELATAN',
       'SULSEL': 'SULAWESI SELATAN',
-
       'SULAWESI BARAT': 'SULAWESI BARAT',
       'WEST SULAWESI': 'SULAWESI BARAT',
       'SULBAR': 'SULAWESI BARAT',
-
       'SULAWESI TENGGARA': 'SULAWESI TENGGARA',
       'SOUTHEAST SULAWESI': 'SULAWESI TENGGARA',
       'SULTRA': 'SULAWESI TENGGARA',
-
       'BALI': 'BALI',
-
       'NUSA TENGGARA BARAT': 'NUSA TENGGARA BARAT',
       'WEST NUSA TENGGARA': 'NUSA TENGGARA BARAT',
       'NTB': 'NUSA TENGGARA BARAT',
-
       'NUSA TENGGARA TIMUR': 'NUSA TENGGARA TIMUR',
       'EAST NUSA TENGGARA': 'NUSA TENGGARA TIMUR',
       'NTT': 'NUSA TENGGARA TIMUR',
-
       'MALUKU': 'MALUKU',
-
       'MALUT': 'MALUKU UTARA',
       'MALUKU UTARA': 'MALUKU UTARA',
       'NORTH MALUKU': 'MALUKU UTARA',
-
       'PAPUA': 'PAPUA',
       'PAPUA BARAT': 'PAPUA BARAT',
       'WEST PAPUA': 'PAPUA BARAT',
@@ -570,6 +1026,213 @@
       'SOUTH PAPUA': 'PAPUA SELATAN',
       'PAPUA BARAT DAYA': 'PAPUA BARAT DAYA',
       'SOUTHWEST PAPUA': 'PAPUA BARAT DAYA'
+    };
+
+    const CANONICAL_DISTRICTS = {
+      // Papua
+      'JAYAPURA': 'KABUPATEN JAYAPURA',
+      'KAB JAYAPURA': 'KABUPATEN JAYAPURA',
+      'KABUPATEN JAYAPURA': 'KABUPATEN JAYAPURA',
+      'JAYAPURA REGENCY': 'KABUPATEN JAYAPURA',
+
+      // Maluku & Maluku Utara
+      'KOTA TERNATE': 'KOTA TERNATE',
+      'TERNATE': 'KOTA TERNATE',
+      'TERNATE CITY': 'KOTA TERNATE',
+
+      'KOTA TUAL': 'KOTA TUAL',
+      'TUAL': 'KOTA TUAL',
+      'TUAL CITY': 'KOTA TUAL',
+
+      // Nusa Tenggara Timur & Barat
+      'KUPANG': 'KABUPATEN KUPANG',
+      'KAB KUPANG': 'KABUPATEN KUPANG',
+      'KABUPATEN KUPANG': 'KABUPATEN KUPANG',
+      'KUPANG REGENCY': 'KABUPATEN KUPANG',
+
+      'BIMA': 'KABUPATEN BIMA',
+      'KAB BIMA': 'KABUPATEN BIMA',
+      'KABUPATEN BIMA': 'KABUPATEN BIMA',
+      'BIMA REGENCY': 'KABUPATEN BIMA',
+
+      // Sulawesi
+      'WAKATOBI': 'KABUPATEN WAKATOBI',
+      'KAB WAKATOBI': 'KABUPATEN WAKATOBI',
+      'KABUPATEN WAKATOBI': 'KABUPATEN WAKATOBI',
+      'WAKATOBI REGENCY': 'KABUPATEN WAKATOBI',
+
+      'PASANGKAYU': 'KABUPATEN PASANGKAYU',
+      'KAB PASANGKAYU': 'KABUPATEN PASANGKAYU',
+      'KABUPATEN PASANGKAYU': 'KABUPATEN PASANGKAYU',
+      'PASANGKAYU REGENCY': 'KABUPATEN PASANGKAYU',
+      'MAMUJU UTARA': 'KABUPATEN PASANGKAYU',
+      'KAB MAMUJU UTARA': 'KABUPATEN PASANGKAYU',
+      'KABUPATEN MAMUJU UTARA': 'KABUPATEN PASANGKAYU',
+
+      'BANGGAI LAUT': 'KABUPATEN BANGGAI LAUT',
+      'KAB BANGGAI LAUT': 'KABUPATEN BANGGAI LAUT',
+      'KABUPATEN BANGGAI LAUT': 'KABUPATEN BANGGAI LAUT',
+      'BANGGAI LAUT REGENCY': 'KABUPATEN BANGGAI LAUT',
+
+      'GORONTALO': 'KABUPATEN GORONTALO',
+      'KAB GORONTALO': 'KABUPATEN GORONTALO',
+      'KABUPATEN GORONTALO': 'KABUPATEN GORONTALO',
+      'GORONTALO REGENCY': 'KABUPATEN GORONTALO',
+
+      'KEP SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KEPULAUAN SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KAB KEP SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KAB KEPULAUAN SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'SITARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+
+      // Kalimantan Selatan
+      'KOTABARU': 'KABUPATEN KOTABARU',
+      'KOTA BARU': 'KABUPATEN KOTABARU',
+      'KAB KOTABARU': 'KABUPATEN KOTABARU',
+      'KAB KOTA BARU': 'KABUPATEN KOTABARU',
+      'KABUPATEN KOTABARU': 'KABUPATEN KOTABARU',
+      'KOTABARU REGENCY': 'KABUPATEN KOTABARU',
+
+      // Jawa Timur
+      'BLITAR': 'KABUPATEN BLITAR',
+      'KAB BLITAR': 'KABUPATEN BLITAR',
+      'KABUPATEN BLITAR': 'KABUPATEN BLITAR',
+      'BLITAR REGENCY': 'KABUPATEN BLITAR',
+
+      'KEDIRI': 'KABUPATEN KEDIRI',
+      'KAB KEDIRI': 'KABUPATEN KEDIRI',
+      'KABUPATEN KEDIRI': 'KABUPATEN KEDIRI',
+      'KEDIRI REGENCY': 'KABUPATEN KEDIRI',
+
+      'MADIUN': 'KABUPATEN MADIUN',
+      'KAB MADIUN': 'KABUPATEN MADIUN',
+      'KABUPATEN MADIUN': 'KABUPATEN MADIUN',
+      'MADIUN REGENCY': 'KABUPATEN MADIUN',
+
+      'MALANG': 'KABUPATEN MALANG',
+      'KAB MALANG': 'KABUPATEN MALANG',
+      'KABUPATEN MALANG': 'KABUPATEN MALANG',
+      'MALANG REGENCY': 'KABUPATEN MALANG',
+
+      'MOJOKERTO': 'KABUPATEN MOJOKERTO',
+      'KAB MOJOKERTO': 'KABUPATEN MOJOKERTO',
+      'KABUPATEN MOJOKERTO': 'KABUPATEN MOJOKERTO',
+      'MOJOKERTO REGENCY': 'KABUPATEN MOJOKERTO',
+
+      'PASURUAN': 'KABUPATEN PASURUAN',
+      'KAB PASURUAN': 'KABUPATEN PASURUAN',
+      'KABUPATEN PASURUAN': 'KABUPATEN PASURUAN',
+      'PASURUAN REGENCY': 'KABUPATEN PASURUAN',
+
+      'PROBOLINGGO': 'KABUPATEN PROBOLINGGO',
+      'KAB PROBOLINGGO': 'KABUPATEN PROBOLINGGO',
+      'KABUPATEN PROBOLINGGO': 'KABUPATEN PROBOLINGGO',
+      'PROBOLINGGO REGENCY': 'KABUPATEN PROBOLINGGO',
+
+      // Jawa Tengah
+      'MAGELANG': 'KABUPATEN MAGELANG',
+      'KAB MAGELANG': 'KABUPATEN MAGELANG',
+      'KABUPATEN MAGELANG': 'KABUPATEN MAGELANG',
+      'MAGELANG REGENCY': 'KABUPATEN MAGELANG',
+
+      'PEKALONGAN': 'KABUPATEN PEKALONGAN',
+      'KAB PEKALONGAN': 'KABUPATEN PEKALONGAN',
+      'KABUPATEN PEKALONGAN': 'KABUPATEN PEKALONGAN',
+      'PEKALONGAN REGENCY': 'KABUPATEN PEKALONGAN',
+
+      'SEMARANG': 'KABUPATEN SEMARANG',
+      'KAB SEMARANG': 'KABUPATEN SEMARANG',
+      'KABUPATEN SEMARANG': 'KABUPATEN SEMARANG',
+      'SEMARANG REGENCY': 'KABUPATEN SEMARANG',
+
+      'TEGAL': 'KABUPATEN TEGAL',
+      'KAB TEGAL': 'KABUPATEN TEGAL',
+      'KABUPATEN TEGAL': 'KABUPATEN TEGAL',
+      'TEGAL REGENCY': 'KABUPATEN TEGAL',
+
+      // Jawa Barat
+      'BANDUNG': 'KABUPATEN BANDUNG',
+      'KAB BANDUNG': 'KABUPATEN BANDUNG',
+      'KABUPATEN BANDUNG': 'KABUPATEN BANDUNG',
+      'BANDUNG REGENCY': 'KABUPATEN BANDUNG',
+
+      'BEKASI': 'KABUPATEN BEKASI',
+      'KAB BEKASI': 'KABUPATEN BEKASI',
+      'KABUPATEN BEKASI': 'KABUPATEN BEKASI',
+      'BEKASI REGENCY': 'KABUPATEN BEKASI',
+
+      'BOGOR': 'KABUPATEN BOGOR',
+      'KAB BOGOR': 'KABUPATEN BOGOR',
+      'KABUPATEN BOGOR': 'KABUPATEN BOGOR',
+      'BOGOR REGENCY': 'KABUPATEN BOGOR',
+
+      'CIREBON': 'KABUPATEN CIREBON',
+      'KAB CIREBON': 'KABUPATEN CIREBON',
+      'KABUPATEN CIREBON': 'KABUPATEN CIREBON',
+      'CIREBON REGENCY': 'KABUPATEN CIREBON',
+
+      'SUKABUMI': 'KABUPATEN SUKABUMI',
+      'KAB SUKABUMI': 'KABUPATEN SUKABUMI',
+      'KABUPATEN SUKABUMI': 'KABUPATEN SUKABUMI',
+      'SUKABUMI REGENCY': 'KABUPATEN SUKABUMI',
+
+      'TASIKMALAYA': 'KABUPATEN TASIKMALAYA',
+      'KAB TASIKMALAYA': 'KABUPATEN TASIKMALAYA',
+      'KABUPATEN TASIKMALAYA': 'KABUPATEN TASIKMALAYA',
+      'TASIKMALAYA REGENCY': 'KABUPATEN TASIKMALAYA',
+
+      // DKI Jakarta
+      'KEPULAUAN SERIBU': 'KABUPATEN KEPULAUAN SERIBU',
+      'KEP SERIBU': 'KABUPATEN KEPULAUAN SERIBU',
+      'KAB KEPULAUAN SERIBU': 'KABUPATEN KEPULAUAN SERIBU',
+      'KABUPATEN KEPULAUAN SERIBU': 'KABUPATEN KEPULAUAN SERIBU',
+      'KAB ADM KEPULAUAN SERIBU': 'KABUPATEN KEPULAUAN SERIBU',
+      'KABUPATEN ADMINISTRASI KEPULAUAN SERIBU': 'KABUPATEN KEPULAUAN SERIBU',
+      'THOUSAND ISLANDS': 'KABUPATEN KEPULAUAN SERIBU',
+
+      // Banten
+      'SERANG': 'KABUPATEN SERANG',
+      'KAB SERANG': 'KABUPATEN SERANG',
+      'KABUPATEN SERANG': 'KABUPATEN SERANG',
+      'SERANG REGENCY': 'KABUPATEN SERANG',
+
+      'TANGERANG': 'KABUPATEN TANGERANG',
+      'KAB TANGERANG': 'KABUPATEN TANGERANG',
+      'KABUPATEN TANGERANG': 'KABUPATEN TANGERANG',
+      'TANGERANG REGENCY': 'KABUPATEN TANGERANG',
+
+      // Sumatera Selatan
+      'PENUKAL ABAB': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR',
+      'PENUKAL ABAB LEMATANG ILIR': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR',
+      'KAB PENUKAL ABAB': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR',
+      'KAB PENUKAL ABAB LEMATANG ILIR': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR',
+      'KABUPATEN PENUKAL ABAB LEMATANG ILIR': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR',
+      'PALI': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR',
+
+      // Kepulauan Riau
+      'KARIMUN': 'KABUPATEN KARIMUN',
+      'KAB KARIMUN': 'KABUPATEN KARIMUN',
+      'KABUPATEN KARIMUN': 'KABUPATEN KARIMUN',
+      'KARIMUN REGENCY': 'KABUPATEN KARIMUN',
+
+      'KEPULAUAN ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS',
+      'KEP ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS',
+      'KAB KEPULAUAN ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS',
+      'KAB KEP ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS',
+      'KABUPATEN KEPULAUAN ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS',
+      'ANAMBAS ISLANDS': 'KABUPATEN KEPULAUAN ANAMBAS',
+
+      'KOTA BATAM': 'KOTA BATAM',
+      'BATAM': 'KOTA BATAM',
+      'BATAM CITY': 'KOTA BATAM',
+
+      // Sumatera Barat
+      'SOLOK': 'KABUPATEN SOLOK',
+      'KAB SOLOK': 'KABUPATEN SOLOK',
+      'KABUPATEN SOLOK': 'KABUPATEN SOLOK',
+      'SOLOK REGENCY': 'KABUPATEN SOLOK'
     };
 
     function norm(x) {
@@ -612,29 +1275,38 @@
       return stripped;
     }
 
-    function pn(x) {
-      const canon = canonicalProvince(x);
-      if (canon === 'KEPULAUAN RIAU') return 'KEPULAUAN RIAU';
-      if (canon === 'RIAU') return 'RIAU';
-      return canon
-        .replace(/\b(DKI|DI|KEPULAUAN)\b/g, ' ')
+    function canonicalDistrict(x) {
+      const cleaned = norm(x);
+      if (!cleaned) return '';
+      if (CANONICAL_DISTRICTS[cleaned]) return CANONICAL_DISTRICTS[cleaned];
+
+      const isCity = /\b(KOTA|CITY)\b/.test(cleaned) && !/\bKOTABARU\b/.test(cleaned);
+      const core = cleaned
+        .replace(/\b(KABUPATEN|KAB|KOTA|CITY|REGENCY|ADMINISTRASI|ADMINISTRATIF|ADM)\b/g, ' ')
+        .replace(/\bKEP\b/g, 'KEPULAUAN')
         .replace(/\s+/g, ' ')
         .trim();
+
+      if (!isCity && CANONICAL_DISTRICTS[core]) {
+        return CANONICAL_DISTRICTS[core];
+      }
+      return (isCity ? 'KOTA ' : 'KABUPATEN ') + core;
     }
 
     function dn(x) {
-      return norm(x)
-        .replace(/\b(KABUPATEN|KAB|KOTA|CITY|REGENCY|ADMINISTRASI|ADMINISTRATIF)\b/g, '')
+      return canonicalDistrict(x)
+        .replace(/\b(KABUPATEN|KOTA)\b/g, '')
         .replace(/\s+/g, '')
         .trim();
     }
 
     function kind(x) {
-      const n = norm(x);
-      return /\b(KOTA|CITY)\b/.test(n) ? 'city' : /\b(KAB|KABUPATEN|REGENCY)\b/.test(n) ? 'regency' : '';
+      const c = canonicalDistrict(x);
+      if (c.startsWith('KOTA ')) return 'city';
+      if (c.startsWith('KABUPATEN ')) return 'regency';
+      return '';
     }
 
-    // Forces GeoJSON feature province names to align with the current dataset's province strings
     function forceMapCompatibility(features, dataProvinces) {
       const datasetByCanonical = new Map();
       dataProvinces.forEach(rawName => {
@@ -659,16 +1331,6 @@
       });
     }
 
-    function options(el, items, allLabel) {
-      el.innerHTML = '';
-      if (allLabel) {
-        const opt = new Option(allLabel, '');
-        if (el.id === 'province') opt.style.fontWeight = '700';
-        el.add(opt);
-      }
-      items.forEach(x => el.add(new Option(x, x)));
-    }
-
     function buildProvinceOptions(rawProvinces) {
       const uniqueRaw = [...new Set(rawProvinces)];
       const ordered = [];
@@ -684,7 +1346,7 @@
       });
 
       uniqueRaw.filter(raw => !used.has(raw)).sort().forEach(raw => ordered.push(raw));
-      options($('province'), ordered, 'NASIONAL');
+      provinceSelect.setOptions(ordered, 'NASIONAL');
     }
 
     function setup(d) {
@@ -702,19 +1364,18 @@
     }
 
     function districts() {
-      const p = $('province').value;
-      options(
-        $('district'),
+      const p = provinceSelect.value;
+      districtSelect.setOptions(
         [...new Set(db.data.filter(x => !p || x.p === p).map(x => x.d))].sort(),
         'Semua kabupaten/kota'
       );
-      $('district').disabled = !p;
+      districtSelect.disabled = !p;
     }
 
     function metrics() {
-      const f = defs[$('group').value];
-      options($('metric'), [...f.labels, 'Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)']);
-      $('metric').selectedIndex = f.trace;
+      const f = defs[groupSelect.value];
+      metricSelect.setOptions([...f.labels, 'Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)']);
+      metricSelect.selectedIndex = f.trace;
     }
 
     function aggregate(rows, g) {
@@ -739,68 +1400,52 @@
       return items.map(x => '<div class="line"><span>' + esc(x.name) + '</span><b>' + fmt(x.v) + '</b></div><div class="bar"><i style="width:' + Math.max(0, Math.min(100, (x.v || 0) / (max || 1) * 100)) + '%"></i></div>').join('');
     }
 
-    function renderCascade() {
+    function renderCards() {
       if (!db) return;
-      const p = $('province').value;
-      const d = $('district').value;
-      const g = $('group').value;
+      const p = provinceSelect.value;
+      const d = districtSelect.value;
+      const g = groupSelect.value;
       const f = defs[g];
+      const labels = [...f.labels, 'Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)'];
 
       const activeProv = clickedProvince || p;
       const activeDist = clickedDistrict || d;
-
       const rows = db.data.filter(r => (!activeProv || r.p === activeProv) && (!activeDist || r.d === activeDist));
       const a = aggregate(rows, g);
-      const ratio = (x, y) => {
-        const v = pct(x, y);
-        return v == null ? '-' : fmt(v) + '%';
-      };
+      const v = values(a, f);
 
-      const scopeTitle = activeDist
-        ? activeDist + ' / ' + activeProv
-        : (activeProv || 'NASIONAL');
+      const hasMapClick = Boolean(clickedProvince || clickedDistrict);
+      $('mapSelectionPill').hidden = !hasMapClick;
+      if (hasMapClick) {
+        const scopeLabel = clickedDistrict ? clickedDistrict + ' (' + clickedProvince + ')' : clickedProvince;
+        $('mapSelectionText').textContent = 'Sorotan peta: ' + scopeLabel;
+      }
 
-      $('cascadeScope').textContent = scopeTitle + ' - ' + new Set(rows.map(r => r.d)).size + ' kabupaten/kota';
-      $('resetMap').hidden = !(clickedProvince || clickedDistrict);
-
-      const extraItems = [
-        [f.labels[f.x], fmt(a[f.x])],
-        [f.labels[f.tpt], fmt(a[f.tpt])],
-        ['Yield TB', ratio(a[f.tb], a[f.trace])],
-        ['Terduga diperiksa diagnosis', ratio(a[f.dx], a[f.s])]
-      ].map(([k, v]) => '<div><small>' + esc(k) + '</small><b>' + esc(v) + '</b></div>').join('');
-
-      $('cascade').innerHTML =
-        bars([f.trace, f.s, f.dx, f.tb].map(i => ({ name: f.labels[i], v: a[i] })), a[f.trace]) +
-        '<div class="cascade-extra">' + extraItems + '</div>';
+      $('cards').innerHTML = [f.trace, f.x, f.s, f.dx, f.tb, f.tpt, f.labels.length]
+        .map(i => '<div class="kpi"><small>' + esc(labels[i]) + '</small><b>' + fmt(v[i]) + (i === f.labels.length && v[i] != null ? '%' : '') + '</b></div>')
+        .join('');
     }
 
     $('resetMap').onclick = () => {
       clickedProvince = null;
       clickedDistrict = null;
-      renderCascade();
+      renderCards();
       updateMapHighlight();
     };
 
     function render() {
       if (!db) return;
-      const p = $('province').value;
-      const d = $('district').value;
-      const g = $('group').value;
+      const p = provinceSelect.value;
+      const d = districtSelect.value;
+      const g = groupSelect.value;
       const f = defs[g];
-      const mi = $('metric').selectedIndex;
+      const mi = metricSelect.selectedIndex;
 
       const rows = db.data.filter(r => (!p || r.p === p) && (!d || r.d === d));
-      const a = aggregate(rows, g);
-      const v = values(a, f);
       const labels = [...f.labels, 'Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)'];
 
       $('status').textContent = rows.length + ' kabupaten/kota - ' + (p || 'NASIONAL') + (d ? ' / ' + d : '');
-      $('cards').innerHTML = [f.trace, f.x, f.s, f.dx, f.tb, f.tpt, f.labels.length]
-        .map(i => '<div class="kpi"><small>' + esc(labels[i]) + '</small><b>' + fmt(v[i]) + (i === f.labels.length && v[i] != null ? '%' : '') + '</b></div>')
-        .join('');
-
-      renderCascade();
+      renderCards();
 
       const grouped = groupRows(rows, p ? 'd' : 'p', g)
         .map(x => ({ name: x.name, v: values(x.a, f)[mi] }))
@@ -812,8 +1457,14 @@
       const t = sum('t'), act = sum('a');
 
       $('target').innerHTML = d
-        ? 'Target kabupaten/kota tidak tersedia.'
-        : '<div class="line"><span>Target lokus</span><b>' + fmt(sum('l')) + '</b></div><p>Target orang: <b>' + fmt(t) + '</b><br>Realisasi: <b>' + fmt(act) + '</b></p><h2>' + fmt(pct(act, t)) + '%</h2>' + bars([{ name: 'Capaian terhadap target', v: act }], t);
+        ? '<p><small>Target kabupaten/kota tidak tersedia.</small></p>'
+        : '<div class="line"><span>Target lokus</span><b>' + fmt(sum('l')) + '</b></div>' +
+          '<div class="target-stats">' +
+            '<div class="target-stat"><small>Target orang</small><b>' + fmt(t) + '</b></div>' +
+            '<div class="target-stat"><small>Realisasi</small><b>' + fmt(act) + '</b></div>' +
+          '</div>' +
+          '<div class="target-pct">' + fmt(pct(act, t)) + '%</div>' +
+          bars([{ name: 'Capaian terhadap target', v: act }], t);
 
       tableRows = [['Provinsi', 'Kabupaten/Kota', ...labels], ...rows.map(r => [r.p, r.d, ...values(r[g], f)])];
       drawTable();
@@ -832,12 +1483,12 @@
         if (!Array.isArray(data.data) || !data.data.length || !Array.isArray(data.targets)) {
           throw new Error('Format data tidak valid');
         }
-        const p = $('province').value, d = $('district').value, m = $('metric').value;
+        const p = provinceSelect.value, d = districtSelect.value, m = metricSelect.value;
         setup(data);
-        if ([...$('province').options].some(o => o.value === p)) $('province').value = p;
+        if (provinceSelect.hasValue(p)) provinceSelect.value = p;
         districts();
-        if ([...$('district').options].some(o => o.value === d)) $('district').value = d;
-        if ([...$('metric').options].some(o => o.value === m)) $('metric').value = m;
+        if (districtSelect.hasValue(d)) districtSelect.value = d;
+        if (metricSelect.hasValue(m)) metricSelect.value = m;
         render();
         $('status').textContent += ' - Data Google Sheets berhasil dimuat';
       } catch (e) {
@@ -881,19 +1532,6 @@
     });
     $('search').addEventListener('input', drawTable);
 
-    $('province').onchange = () => {
-      clickedProvince = null;
-      clickedDistrict = null;
-      districts();
-      render();
-    };
-    $('district').onchange = () => {
-      clickedProvince = null;
-      clickedDistrict = null;
-      render();
-    };
-    $('group').onchange = () => { metrics(); render(); };
-    $('metric').onchange = render;
     $('refresh').onclick = load;
     $('download').onclick = () => {
       const csv = exportRows.map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
@@ -908,6 +1546,11 @@
     function shape(f) {
       const p = f && f.properties ? f.properties : {};
       return p._datasetProvince || p.PROVINSI || p.provinsi || p.shapeName || p.name || p.WADMPR || '';
+    }
+
+    function districtShape(f) {
+      const p = f && f.properties ? f.properties : {};
+      return p.shapeName || p.WADMKK || p.KAB_KOTA || p.NAME_2 || p.name || shape(f);
     }
 
     function matchProvinceFeature(feature, dataProvinces) {
@@ -964,7 +1607,14 @@
     }
 
     function districtMatch(f, names) {
-      const n = dn(shape(f)), k = kind(shape(f));
+      const rawGeo = districtShape(f);
+      const geoCanon = canonicalDistrict(rawGeo);
+
+      const exact = names.filter(x => canonicalDistrict(x) === geoCanon);
+      if (exact.length === 1) return exact[0];
+
+      const n = dn(rawGeo);
+      const k = kind(rawGeo);
       let candidates = names.filter(x => dn(x) === n);
       if (k) candidates = candidates.filter(x => (kind(x) || 'regency') === k);
       return candidates.length === 1 ? candidates[0] : null;
@@ -973,13 +1623,13 @@
     function isFeatureSelected(name, selectedProv) {
       if (!name) return false;
       if (!selectedProv) return name === clickedProvince;
-      const activeDist = clickedDistrict || $('district').value;
+      const activeDist = clickedDistrict || districtSelect.value;
       return name === activeDist;
     }
 
     function updateMapHighlight() {
       if (!layer || !currentMatchFn) return;
-      const selectedProv = $('province').value;
+      const selectedProv = provinceSelect.value;
       layer.setStyle(feat => {
         const k = currentMatchFn(feat);
         const selected = isFeatureSelected(k, selectedProv);
@@ -993,7 +1643,7 @@
     async function drawMap(force) {
       if (!db) return;
       const run = ++mapRun;
-      const selectedProv = $('province').value;
+      const selectedProv = provinceSelect.value;
       const isNational = !selectedProv;
 
       $('mapBadge').textContent = isNational ? 'Level: Provinsi (NASIONAL)' : 'Level: Kab/Kota (' + selectedProv + ')';
@@ -1051,9 +1701,9 @@
         }
 
         currentMatchFn = match;
-        const g = $('group').value;
+        const g = groupSelect.value;
         const f = defs[g];
-        const mi = $('metric').selectedIndex;
+        const mi = metricSelect.selectedIndex;
 
         const grouped = groupRows(scope, isNational ? 'p' : 'd', g);
         const vals = new Map(grouped.map(x => [x.name, values(x.a, f)[mi]]));
@@ -1079,21 +1729,22 @@
           onEachFeature: (feature, l) => {
             const n = match(feature);
             const v = vals.get(n);
+            const displayLabel = n || (isNational ? shape(feature) : districtShape(feature));
             l.bindTooltip(
-              esc(n || shape(feature)) + '<br>' +
-              esc($('metric').value) + ': ' + esc(fmt(v)) +
+              esc(displayLabel) + '<br>' +
+              esc(metricSelect.selectedLabel) + ': ' + esc(fmt(v)) +
               (mi >= f.labels.length && v != null ? '%' : '')
             );
             l.on('click', () => {
               if (!n) return;
               if (isNational) {
-                clickedProvince = n;
+                clickedProvince = clickedProvince === n ? null : n;
                 clickedDistrict = null;
               } else {
                 clickedProvince = selectedProv;
-                clickedDistrict = n;
+                clickedDistrict = clickedDistrict === n ? null : n;
               }
-              renderCascade();
+              renderCards();
               updateMapHighlight();
             });
           }
@@ -1110,7 +1761,7 @@
         const missing = [...vals.keys()].filter(n => !matched.has(n));
         $('mapLegend').innerHTML = '<span>0</span><i></i><span>' + esc(fmt(max)) + '</span><span>- Abu-abu: data tidak tersedia / nama tidak cocok</span>';
         $('mapNote').textContent =
-          (isNational ? 'Klik provinsi untuk melihat detail alur penemuan kasus. ' : 'Klik kabupaten/kota untuk melihat detail alur penemuan kasus. ') +
+          (isNational ? 'Klik provinsi pada peta untuk melihat angka ringkasan. ' : 'Klik kabupaten/kota pada peta untuk melihat angka ringkasan. ') +
           matched.size + ' dari ' + vals.size + ' wilayah data cocok dengan batas peta.' +
           (missing.length ? ' Belum cocok: ' + missing.join(', ') + '.' : '');
       } catch (e) {
