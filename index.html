@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     :root {
       --deep: #007377;
@@ -451,10 +452,19 @@
     button:active:not(:disabled) { transform: translateY(0); }
     button:disabled { opacity: 0.55; cursor: wait; }
     #download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
       background: var(--btn-sec-bg);
       color: var(--heading);
       border: 1px solid var(--btn-sec-border);
       margin-top: 14px;
+    }
+    #download svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
     }
     #download:hover:not(:disabled) { background: var(--btn-sec-hover); box-shadow: none; }
 
@@ -1079,7 +1089,17 @@
         <div class="combo-menu" role="listbox"></div>
       </div>
 
-      <button id="download" type="button">Unduh CSV</button>
+      <button id="download" type="button" title="Unduh file Excel (.xlsx)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#185C37" d="M14 2H8a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/>
+          <path fill="#33C481" d="M14 2v6h6l-6-6z"/>
+          <path fill="#107C41" d="M14 8h6v5h-6V8z"/>
+          <path fill="#21A366" d="M8 8h6v5H8V8zm6 5h6v5h-6v-5z"/>
+          <rect x="2" y="6" width="11" height="12" rx="1.8" fill="#107C41"/>
+          <path fill="#FFFFFF" d="M5.1 15.2l1.85-3.23L5.25 8.8h1.58l1.02 2.08L8.9 8.8h1.52l-1.72 3.15 1.88 3.25H8.98l-1.15-2.2-1.15 2.2H5.1z"/>
+        </svg>
+        <span>Download</span>
+      </button>
       <button id="refresh" type="button">Muat ulang data</button>
       <p><small>Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</small></p>
     </aside>
@@ -1748,12 +1768,143 @@
     });
     $('search').addEventListener('input', drawTable);
     $('refresh').onclick = load;
-    $('download').onclick = () => {
-      const csv = exportRows.map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
-      const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: 'tracing-tb.csv' });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    $('download').onclick = async () => {
+      if (!exportRows.length) return;
+      const btn = $('download');
+      const labelEl = btn.querySelector('span');
+      const origLabel = labelEl.textContent;
+      btn.disabled = true;
+      labelEl.textContent = 'Menyiapkan...';
+
+      try {
+        if (!window.ExcelJS) throw new Error('Library ExcelJS gagal dimuat.');
+
+        const headers = exportRows[0];
+        const dataRows = exportRows.slice(1);
+        const colCount = headers.length;
+        const lastColLetter = colCount <= 26
+          ? String.fromCharCode(64 + colCount)
+          : String.fromCharCode(64 + Math.floor((colCount - 1) / 26)) + String.fromCharCode(65 + ((colCount - 1) % 26));
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'Dashboard Tracing TB CKG';
+        wb.created = new Date();
+        const ws = wb.addWorksheet('Data Tracing TB', {
+          views: [{ showGridLines: true, state: 'frozen', ySplit: 5 }]
+        });
+
+        // Row 1: Title Banner
+        ws.mergeCells(`A1:${lastColLetter}1`);
+        const titleCell = ws.getCell('A1');
+        titleCell.value = 'Dashboard Tracing TB Terintegrasi CKG';
+        titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FF00585B' } };
+        titleCell.alignment = { vertical: 'middle', horizontal: 'left' };
+        ws.getRow(1).height = 24;
+
+        // Row 2: Active Filter Summary
+        const provLabel = provinceSelect.value || 'NASIONAL';
+        const distLabel = districtSelect.value || 'Semua kabupaten/kota';
+        const popLabel = groupSelect.selectedLabel;
+        ws.mergeCells(`A2:${lastColLetter}2`);
+        const filterCell = ws.getCell('A2');
+        filterCell.value = `Filter: Provinsi = ${provLabel} | Kab/Kota = ${distLabel} | Populasi = ${popLabel}`;
+        filterCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF4A6366' } };
+        filterCell.alignment = { vertical: 'middle', horizontal: 'left' };
+        ws.getRow(2).height = 18;
+
+        // Row 3: Source Date & Export Timestamp (Indonesian locale)
+        const nowStr = new Intl.DateTimeFormat('id-ID', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        }).format(new Date()).replace(/\./g, ':');
+        ws.mergeCells(`A3:${lastColLetter}3`);
+        const dateCell = ws.getCell('A3');
+        dateCell.value = `Tanggal Sumber Data: ${(db && db.date) || '-'} | Diunduh pada: ${nowStr}`;
+        dateCell.font = { name: 'Calibri', size: 10, color: { argb: 'FF4A6366' } };
+        dateCell.alignment = { vertical: 'middle', horizontal: 'left' };
+        ws.getRow(3).height = 18;
+
+        // Row 4: Blank Spacer
+        ws.getRow(4).height = 10;
+
+        // Row 5: Table Headers
+        const headerRow = ws.getRow(5);
+        headerRow.height = 30;
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FFBCD4D2' } },
+          left: { style: 'thin', color: { argb: 'FFBCD4D2' } },
+          bottom: { style: 'thin', color: { argb: 'FFBCD4D2' } },
+          right: { style: 'thin', color: { argb: 'FFBCD4D2' } }
+        };
+
+        headers.forEach((h, idx) => {
+          const cell = headerRow.getCell(idx + 1);
+          cell.value = h;
+          cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF00585B' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD5EFEA' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+          cell.border = thinBorder;
+        });
+
+        // Rows 6+: Data Rows (Formatted with Indonesian locale . thousand / , decimal via Excel numFmt)
+        dataRows.forEach((r, rIdx) => {
+          const row = ws.getRow(6 + rIdx);
+          row.height = 20;
+          r.forEach((val, cIdx) => {
+            const cell = row.getCell(cIdx + 1);
+            const isTextCol = cIdx < 2;
+            const headerName = headers[cIdx] || '';
+            const isPctCol = headerName.includes('(%)');
+
+            if (isTextCol) {
+              cell.value = val ?? '';
+              cell.alignment = { vertical: 'middle', horizontal: 'left' };
+            } else if (val == null || val === '' || !Number.isFinite(Number(val))) {
+              cell.value = '-';
+              cell.alignment = { vertical: 'middle', horizontal: 'right' };
+            } else {
+              const numVal = Number(val);
+              cell.value = numVal;
+              // Standard OOXML numFmt: Excel automatically renders '#' as '.' and '.' as ',' in Indonesian locale
+              cell.numFmt = (isPctCol || !Number.isInteger(numVal)) ? '#,##0.00' : '#,##0';
+              cell.alignment = { vertical: 'middle', horizontal: 'right' };
+            }
+
+            cell.font = { name: 'Calibri', size: 11, color: { argb: 'FF14363A' } };
+            cell.border = thinBorder;
+            if (rIdx % 2 === 1) {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7FBFA' } };
+            }
+          });
+        });
+
+        // Auto-fit column widths based on header and formatted Indonesian display strings
+        headers.forEach((h, cIdx) => {
+          let maxLen = String(h).length;
+          dataRows.forEach(r => {
+            const v = r[cIdx];
+            const disp = cIdx < 2 ? String(v ?? '') : fmt(v);
+            if (disp.length > maxLen) maxLen = disp.length;
+          });
+          ws.getColumn(cIdx + 1).width = Math.min(Math.max(maxLen + 5, cIdx < 2 ? 22 : 14), 38);
+        });
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = Object.assign(document.createElement('a'), { href: url, download: 'tracing-tb.xlsx' });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) {
+        alert('Gagal mengunduh file Excel: ' + err.message);
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        labelEl.textContent = origLabel;
+      }
     };
 
     const shape = f => {
