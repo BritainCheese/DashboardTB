@@ -1277,8 +1277,8 @@
       if (Array.isArray(apiRelations) && apiRelations.length) {
         return apiRelations
           .map(r => ({
-            mp1: String(r.mp1 || r.MasterProvince1 || '').trim(),
-            mp2: String(r.mp2 || r.MasterProvince2 || '').trim(),
+            mp1: String(r.mp1 || r.MasterProvince || '').trim(),
+            mp2: String(r.mp2 || r.MasterDistrictCity || '').trim(),
             adm1: String(r.adm1 || r.ADM1 || '').trim(),
             adm2: String(r.adm2 || r.ADM2 || '').trim()
           }))
