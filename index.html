@@ -583,6 +583,7 @@
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
     #map.leaflet-grab, #map.leaflet-dragging .leaflet-grab { cursor: default; }
+    .leaflet-container .leaflet-interactive:focus { outline: none; }
     .map-note { display: block; margin-top: 6px; font-size: 11.5px; }
     .map-legend {
       display: flex;
@@ -593,10 +594,6 @@
       font-weight: 500;
       color: var(--muted);
       margin-top: 8px;
-    }
-
-    .leaflet-container .leaflet-interactive:focus {
-      outline: none;
     }
     .map-legend i {
       display: inline-block;
@@ -1033,7 +1030,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycby-K0xaIFCQtK-YLdkROMZ-k_v51aLFo5f3Y0N7mptFzoLC7e-2xv_mpILc1NfYPnk2/exec';
-    const RELATION_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1OdGIng8-62Nm8NwNUm3wOT_GVBsMjad03e23Vftuc7M/gviz/tq?tqx=out:csv&sheet=Sheet1';
+    const RELATION_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1OdGIng8-62Nm8NwNUm3wOT_GVBsMjad03e23Vftuc7M/gviz/tq?tqx=out:csv&gid=0';
 
     const ADM1_URLS = [
       'https://raw.githubusercontent.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces/main/GeoJSON/indonesia-38-provinces.geojson',
@@ -1050,7 +1047,7 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-    // Normalizes case, accents, punctuation, and spaces so "SAWAH LUNTO" == "SAWAHLUNTO"
+    // Normalizes case, accents, punctuation, and spaces
     const keyNorm = s => String(s || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -1059,7 +1056,21 @@
       .replace(/\s+/g, ' ')
       .trim();
 
-    // Strips admin prefixes and collapses spaces for resilient ADM2 lookup
+    // Canonical province key mapping (handles "DI YOGYAKARTA" vs "DAERAH ISTIMEWA YOGYAKARTA" vs "DIY", "DKI JAKARTA" vs "JAKARTA", etc.)
+    const provKey = s => {
+      const n = keyNorm(s)
+        .replace(/\bDAERAH ISTIMEWA\b/g, 'DI')
+        .replace(/\bPROVINSI\b/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (n === 'DIY' || n === 'DI YOGYAKARTA' || n === 'YOGYAKARTA') return 'DI YOGYAKARTA';
+      if (n === 'JAKARTA' || n === 'DKI JAKARTA') return 'DKI JAKARTA';
+      if (n === 'BANGKA BELITUNG' || n === 'KEPULAUAN BANGKA BELITUNG' || n === 'KEP BANGKA BELITUNG') return 'KEPULAUAN BANGKA BELITUNG';
+      if (n === 'MALUT' || n === 'MALUKU UTARA') return 'MALUKU UTARA';
+      return n;
+    };
+
+    // Strips admin prefixes and collapses spaces for resilient ADM2 lookup (e.g., "Gunungkidul" == "Gunung Kidul", "Kota Yogyakarta" -> "YOGYAKARTA")
     const adm2Core = s => keyNorm(s)
       .replace(/\b(KABUPATEN|KAB|KOTA|CITY|REGENCY|ADMINISTRASI|ADMINISTRATIF|ADM)\b/g, ' ')
       .replace(/\bKEP\b/g, 'KEPULAUAN')
@@ -1273,21 +1284,10 @@
       return rows;
     }
 
-    async function loadRelationTable(apiRelations) {
-      if (Array.isArray(apiRelations) && apiRelations.length) {
-        return apiRelations
-          .map(r => ({
-            mp1: String(r.mp1 || r.MasterProvince || '').trim(),
-            mp2: String(r.mp2 || r.MasterDistrictCity || '').trim(),
-            adm1: String(r.adm1 || r.ADM1 || '').trim(),
-            adm2: String(r.adm2 || r.ADM2 || '').trim()
-          }))
-          .filter(r => r.mp1 && r.mp2);
-      }
-      if (relationRows.length) return relationRows;
-
+    async function loadRelationTable(forceFetch = false) {
+      if (!forceFetch && relationRows.length) return relationRows;
       const res = await fetch(RELATION_SHEET_CSV_URL, { cache: 'no-store' });
-      if (!res.ok) throw new Error('Tabel relasi HTTP ' + res.status);
+      if (!res.ok) throw new Error('Tabel relasi peta HTTP ' + res.status);
       const parsed = parseCsvRows(await res.text());
       return parsed.slice(1)
         .map(cols => ({
@@ -1491,7 +1491,10 @@
       button.disabled = true;
       $('date').textContent = 'Memuat data terbaru...';
       try {
-        const response = await fetch(API_URL, { cache: 'no-store', redirect: 'follow' });
+        const [response, freshRelations] = await Promise.all([
+          fetch(API_URL, { cache: 'no-store', redirect: 'follow' }),
+          loadRelationTable(true)
+        ]);
         if (!response.ok) {
           throw new Error(
             response.status === 404
@@ -1504,7 +1507,7 @@
         if (!Array.isArray(data.data) || !data.data.length || !Array.isArray(data.targets)) {
           throw new Error('Format data tidak valid');
         }
-        relationRows = await loadRelationTable(data.relations);
+        relationRows = freshRelations;
         const p = provinceSelect.value, d = districtSelect.value, m = metricSelect.value;
         setup(data, false);
         if (provinceSelect.hasValue(p)) provinceSelect.value = p;
@@ -1746,7 +1749,6 @@
             }
           }
 
-          // Live geoBoundaries API (verified endpoint for ADM2 and ADM1 fallback)
           const meta = await fetchJson('https://www.geoboundaries.org/api/current/gbOpen/IDN/' + level + '/');
           const geoUrl = meta.simplifiedGeometryGeoJSON || meta.gjDownloadURL;
           if (!geoUrl) throw new Error('URL GeoJSON ' + level + ' tidak ditemukan');
@@ -1825,24 +1827,32 @@
       $('mapNote').textContent = 'Memuat batas wilayah...';
 
       try {
-        if (!relationRows.length) {
-          relationRows = await loadRelationTable();
-          if (run !== mapRun) return;
-        }
+        // Always cross dynamically with the Google Sheets relation table
+        relationRows = await loadRelationTable(false);
+        if (run !== mapRun) return;
 
         const provinces = await boundaries('ADM1');
         if (run !== mapRun) return;
 
-        // ADM1 <-> MasterProvince1 relation map
+        // Build ADM1 <-> MasterProvince relation map using canonical province keys
         const adm1ToMp1 = new Map();
         const mp1ToAdm1 = new Map();
+        const dbProvByKey = new Map();
+        db.data.forEach(r => {
+          dbProvByKey.set(keyNorm(r.p), r.p);
+          dbProvByKey.set(provKey(r.p), r.p);
+        });
+
         relationRows.forEach(r => {
-          if (r.mp1) {
-            adm1ToMp1.set(keyNorm(r.mp1), r.mp1);
-            if (r.adm1) {
-              adm1ToMp1.set(keyNorm(r.adm1), r.mp1);
-              mp1ToAdm1.set(keyNorm(r.mp1), r.adm1);
-            }
+          if (!r.mp1) return;
+          const actualDbProv = dbProvByKey.get(keyNorm(r.mp1)) || dbProvByKey.get(provKey(r.mp1)) || r.mp1;
+          adm1ToMp1.set(keyNorm(r.mp1), actualDbProv);
+          adm1ToMp1.set(provKey(r.mp1), actualDbProv);
+          if (r.adm1) {
+            adm1ToMp1.set(keyNorm(r.adm1), actualDbProv);
+            adm1ToMp1.set(provKey(r.adm1), actualDbProv);
+            mp1ToAdm1.set(keyNorm(r.mp1), r.adm1);
+            mp1ToAdm1.set(provKey(r.mp1), r.adm1);
           }
         });
 
@@ -1851,12 +1861,26 @@
         if (isNational) {
           features = provinces;
           scope = db.data;
-          match = f => adm1ToMp1.get(keyNorm(shape(f))) || null;
+          match = f => {
+            const raw = shape(f);
+            return adm1ToMp1.get(keyNorm(raw)) || adm1ToMp1.get(provKey(raw)) || null;
+          };
         } else {
-          const targetAdm1 = mp1ToAdm1.get(keyNorm(selectedProv)) || selectedProv;
+          const selNorm = keyNorm(selectedProv);
+          const selCanon = provKey(selectedProv);
+          const targetAdm1 = mp1ToAdm1.get(selNorm) || mp1ToAdm1.get(selCanon) || selectedProv;
+          const targetAdm1Norm = keyNorm(targetAdm1);
+          const targetAdm1Canon = provKey(targetAdm1);
+
           const pf = provinces.find(f => {
-            const gKey = keyNorm(shape(f));
-            return gKey === keyNorm(targetAdm1) || adm1ToMp1.get(gKey) === selectedProv;
+            const raw = shape(f);
+            const gNorm = keyNorm(raw);
+            const gCanon = provKey(raw);
+            return gNorm === targetAdm1Norm ||
+                   gCanon === targetAdm1Canon ||
+                   gCanon === selCanon ||
+                   adm1ToMp1.get(gNorm) === selectedProv ||
+                   adm1ToMp1.get(gCanon) === selectedProv;
           });
           if (!pf) throw Error('Batas provinsi belum tersedia untuk ' + selectedProv);
 
@@ -1864,24 +1888,48 @@
           if (run !== mapRun) return;
 
           scope = db.data.filter(r => r.p === selectedProv);
-          const provRelations = relationRows.filter(r => keyNorm(r.mp1) === keyNorm(selectedProv));
+          const provRelations = relationRows.filter(r => keyNorm(r.mp1) === selNorm || provKey(r.mp1) === selCanon);
 
-          // Index ADM2 both by exact keyNorm and prefix/space-stripped adm2Core (handles "Kota Bukittinggi" & "Sawahlunto")
+          // Map MasterDistrictCity from relation table to actual district label in db.data
+          const dbDistByExact = new Map();
+          const dbDistByCore = new Map();
+          scope.forEach(r => {
+            dbDistByExact.set(keyNorm(r.d), r.d);
+            const c = adm2Core(r.d);
+            if (!dbDistByCore.has(c)) dbDistByCore.set(c, []);
+            if (!dbDistByCore.get(c).includes(r.d)) dbDistByCore.get(c).push(r.d);
+          });
+
+          const resolveDbDistrict = mp2 => {
+            const exact = dbDistByExact.get(keyNorm(mp2));
+            if (exact) return exact;
+            const coreMatches = dbDistByCore.get(adm2Core(mp2)) || [];
+            if (coreMatches.length === 1) return coreMatches[0];
+            if (coreMatches.length > 1) {
+              const isKota = /^KOTA\b/i.test(mp2);
+              return coreMatches.find(d => isKota ? /^KOTA\b/i.test(d) : !/^KOTA\b/i.test(d)) || coreMatches[0];
+            }
+            return mp2;
+          };
+
+          // Index ADM2 across all provinces to detect duplicate district names (e.g., Malang, Bogor, Semarang)
           const adm2ProvinceSets = new Map();
           relationRows.forEach(r => {
+            const pCanon = provKey(r.mp1);
             const keys = new Set([keyNorm(r.adm2), keyNorm(r.mp2), adm2Core(r.adm2), adm2Core(r.mp2)].filter(Boolean));
             keys.forEach(k => {
               if (!adm2ProvinceSets.has(k)) adm2ProvinceSets.set(k, new Set());
-              adm2ProvinceSets.get(k).add(keyNorm(r.mp1));
+              adm2ProvinceSets.get(k).add(pCanon);
             });
           });
 
           const adm2ToMp2List = new Map();
           provRelations.forEach(r => {
+            const resolvedDistrict = resolveDbDistrict(r.mp2);
             const keys = new Set([keyNorm(r.adm2), keyNorm(r.mp2), adm2Core(r.adm2), adm2Core(r.mp2)].filter(Boolean));
             keys.forEach(k => {
               if (!adm2ToMp2List.has(k)) adm2ToMp2List.set(k, []);
-              if (!adm2ToMp2List.get(k).includes(r.mp2)) adm2ToMp2List.get(k).push(r.mp2);
+              if (!adm2ToMp2List.get(k).includes(resolvedDistrict)) adm2ToMp2List.get(k).push(resolvedDistrict);
             });
           });
 
@@ -1908,7 +1956,6 @@
               return true;
             }
 
-            // Explicit prefix in GeoJSON (e.g., "Kota Solok" vs "Kabupaten Solok")
             const geoHasKota = /\bKOTA\b/.test(gExact);
             const geoHasKab = /\b(KAB|KABUPATEN)\b/.test(gExact);
             if (geoHasKota || geoHasKab) {
@@ -1919,7 +1966,6 @@
               }
             }
 
-            // Same bare ADM2 name inside one province (e.g., "Solok" -> KOTA SOLOK vs SOLOK): smaller polygon is KOTA
             if (window.turf) {
               const sameNameFeatures = districtsGeo.filter(feat => {
                 const fg = districtShape(feat);
