@@ -452,19 +452,10 @@
     button:active:not(:disabled) { transform: translateY(0); }
     button:disabled { opacity: 0.55; cursor: wait; }
     #download {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
       background: var(--btn-sec-bg);
       color: var(--heading);
       border: 1px solid var(--btn-sec-border);
       margin-top: 14px;
-    }
-    #download svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
     }
     #download:hover:not(:disabled) { background: var(--btn-sec-hover); box-shadow: none; }
 
@@ -1089,9 +1080,7 @@
         <div class="combo-menu" role="listbox"></div>
       </div>
 
-      <button id="download" type="button" title="Unduh file Excel (.xlsx)">
-        <span>Download .XLSX</span>
-      </button>
+      <button id="download" type="button" title="Unduh file Excel (.xlsx)">Download XLSX</button>
       <button id="refresh" type="button">Muat ulang data</button>
       <p><small>Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</small></p>
     </aside>
@@ -1102,7 +1091,7 @@
           <div class="map-head">
             <h2>Distribusi</h2>
             <div class="map-head-right">
-              <span id="mapBadge" class="map-badge">Level: Provinsi</span>
+              <span id="mapBadge" class="map-badge">NASIONAL</span>
               <button id="resetMap" type="button" class="map-reset-btn" title="Reset pilihan peta">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 10a7 7 0 1 0 2.05-4.95L3 7"/>
@@ -1380,18 +1369,40 @@
 
     const CANONICAL_DISTRICTS = {
       'JAYAPURA': 'KABUPATEN JAYAPURA', 'KAB JAYAPURA': 'KABUPATEN JAYAPURA', 'KABUPATEN JAYAPURA': 'KABUPATEN JAYAPURA', 'JAYAPURA REGENCY': 'KABUPATEN JAYAPURA',
+
+      // Kota Ternate (geoBoundaries ADM2: "Ternate" or "Kota Ternate")
       'KOTA TERNATE': 'KOTA TERNATE', 'TERNATE': 'KOTA TERNATE', 'TERNATE CITY': 'KOTA TERNATE',
+
+      // Kota Tual (geoBoundaries ADM2: "Tual" or "Kota Tual")
       'KOTA TUAL': 'KOTA TUAL', 'TUAL': 'KOTA TUAL', 'TUAL CITY': 'KOTA TUAL',
+
       'KUPANG': 'KABUPATEN KUPANG', 'KAB KUPANG': 'KABUPATEN KUPANG', 'KABUPATEN KUPANG': 'KABUPATEN KUPANG', 'KUPANG REGENCY': 'KABUPATEN KUPANG',
       'BIMA': 'KABUPATEN BIMA', 'KAB BIMA': 'KABUPATEN BIMA', 'KABUPATEN BIMA': 'KABUPATEN BIMA', 'BIMA REGENCY': 'KABUPATEN BIMA',
+
+      // Wakatobi (geoBoundaries ADM2: "Wakatobi" or "Kab. Wakatobi")
       'WAKATOBI': 'KABUPATEN WAKATOBI', 'KAB WAKATOBI': 'KABUPATEN WAKATOBI', 'KABUPATEN WAKATOBI': 'KABUPATEN WAKATOBI', 'WAKATOBI REGENCY': 'KABUPATEN WAKATOBI',
+
       'PASANGKAYU': 'KABUPATEN PASANGKAYU', 'KAB PASANGKAYU': 'KABUPATEN PASANGKAYU', 'KABUPATEN PASANGKAYU': 'KABUPATEN PASANGKAYU', 'PASANGKAYU REGENCY': 'KABUPATEN PASANGKAYU',
       'MAMUJU UTARA': 'KABUPATEN PASANGKAYU', 'KAB MAMUJU UTARA': 'KABUPATEN PASANGKAYU', 'KABUPATEN MAMUJU UTARA': 'KABUPATEN PASANGKAYU',
+
+      // Banggai Laut (geoBoundaries ADM2: "Banggai Laut" or "Kab. Banggai Laut")
       'BANGGAI LAUT': 'KABUPATEN BANGGAI LAUT', 'KAB BANGGAI LAUT': 'KABUPATEN BANGGAI LAUT', 'KABUPATEN BANGGAI LAUT': 'KABUPATEN BANGGAI LAUT', 'BANGGAI LAUT REGENCY': 'KABUPATEN BANGGAI LAUT',
+
       'GORONTALO': 'KABUPATEN GORONTALO', 'KAB GORONTALO': 'KABUPATEN GORONTALO', 'KABUPATEN GORONTALO': 'KABUPATEN GORONTALO', 'GORONTALO REGENCY': 'KABUPATEN GORONTALO',
-      'KEP SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO', 'KEPULAUAN SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
-      'KAB KEP SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO', 'KAB KEPULAUAN SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
-      'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO', 'SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO', 'SITARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+
+      // Kep. Siau Tagulandang Biaro (geoBoundaries ADM2: "Siau Tagulandang Biaro" or "Kep. Siau Tagulandang Biaro")
+      'KEP SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KEPULAUAN SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KAB KEP SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KAB KEPULAUAN SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KAB SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KABUPATEN SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'SIAU TAGULANDANG BIARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'SITARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KAB SITARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+      'KABUPATEN SITARO': 'KABUPATEN KEPULAUAN SIAU TAGULANDANG BIARO',
+
       'KOTABARU': 'KABUPATEN KOTABARU', 'KOTA BARU': 'KABUPATEN KOTABARU', 'KAB KOTABARU': 'KABUPATEN KOTABARU', 'KAB KOTA BARU': 'KABUPATEN KOTABARU', 'KABUPATEN KOTABARU': 'KABUPATEN KOTABARU', 'KOTABARU REGENCY': 'KABUPATEN KOTABARU',
       'BLITAR': 'KABUPATEN BLITAR', 'KAB BLITAR': 'KABUPATEN BLITAR', 'KABUPATEN BLITAR': 'KABUPATEN BLITAR', 'BLITAR REGENCY': 'KABUPATEN BLITAR',
       'KEDIRI': 'KABUPATEN KEDIRI', 'KAB KEDIRI': 'KABUPATEN KEDIRI', 'KABUPATEN KEDIRI': 'KABUPATEN KEDIRI', 'KEDIRI REGENCY': 'KABUPATEN KEDIRI',
@@ -1416,10 +1427,17 @@
       'TANGERANG': 'KABUPATEN TANGERANG', 'KAB TANGERANG': 'KABUPATEN TANGERANG', 'KABUPATEN TANGERANG': 'KABUPATEN TANGERANG', 'TANGERANG REGENCY': 'KABUPATEN TANGERANG',
       'PENUKAL ABAB': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR', 'PENUKAL ABAB LEMATANG ILIR': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR', 'KAB PENUKAL ABAB': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR',
       'KAB PENUKAL ABAB LEMATANG ILIR': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR', 'KABUPATEN PENUKAL ABAB LEMATANG ILIR': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR', 'PALI': 'KABUPATEN PENUKAL ABAB LEMATANG ILIR',
+
+      // Karimun (geoBoundaries ADM2: "Karimun" or "Kab. Karimun")
       'KARIMUN': 'KABUPATEN KARIMUN', 'KAB KARIMUN': 'KABUPATEN KARIMUN', 'KABUPATEN KARIMUN': 'KABUPATEN KARIMUN', 'KARIMUN REGENCY': 'KABUPATEN KARIMUN',
+
+      // Kepulauan Anambas (geoBoundaries ADM2: "Kepulauan Anambas" or "Kep. Anambas")
       'KEPULAUAN ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS', 'KEP ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS', 'KAB KEPULAUAN ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS',
-      'KAB KEP ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS', 'KABUPATEN KEPULAUAN ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS', 'ANAMBAS ISLANDS': 'KABUPATEN KEPULAUAN ANAMBAS',
+      'KAB KEP ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS', 'KABUPATEN KEPULAUAN ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS', 'ANAMBAS': 'KABUPATEN KEPULAUAN ANAMBAS', 'ANAMBAS ISLANDS': 'KABUPATEN KEPULAUAN ANAMBAS',
+
+      // Kota Batam (geoBoundaries ADM2: "Batam" or "Kota Batam")
       'KOTA BATAM': 'KOTA BATAM', 'BATAM': 'KOTA BATAM', 'BATAM CITY': 'KOTA BATAM',
+
       'SOLOK': 'KABUPATEN SOLOK', 'KAB SOLOK': 'KABUPATEN SOLOK', 'KABUPATEN SOLOK': 'KABUPATEN SOLOK', 'SOLOK REGENCY': 'KABUPATEN SOLOK'
     };
 
@@ -1563,7 +1581,7 @@
       } else if (clickedProvince) {
         $('mapBadge').textContent = clickedProvince;
       } else {
-        $('mapBadge').textContent = isNational ? 'NASIONAL' :  selectedProv ;
+        $('mapBadge').textContent = isNational ? 'NASIONAL' : selectedProv;
       }
     }
 
@@ -1764,10 +1782,9 @@
     $('download').onclick = async () => {
       if (!exportRows.length) return;
       const btn = $('download');
-      const labelEl = btn.querySelector('span');
-      const origLabel = labelEl.textContent;
+      const origLabel = btn.textContent;
       btn.disabled = true;
-      labelEl.textContent = 'Menyiapkan...';
+      btn.textContent = 'Menyiapkan...';
 
       try {
         if (!window.ExcelJS) throw new Error('Library ExcelJS gagal dimuat.');
@@ -1858,7 +1875,6 @@
             } else {
               const numVal = Number(val);
               cell.value = numVal;
-              // Standard OOXML numFmt: Excel automatically renders '#' as '.' and '.' as ',' in Indonesian locale
               cell.numFmt = (isPctCol || !Number.isInteger(numVal)) ? '#,##0.00' : '#,##0';
               cell.alignment = { vertical: 'middle', horizontal: 'right' };
             }
@@ -1895,7 +1911,7 @@
         console.error(err);
       } finally {
         btn.disabled = false;
-        labelEl.textContent = origLabel;
+        btn.textContent = origLabel;
       }
     };
 
@@ -1956,9 +1972,14 @@
       const geoCanon = canonicalDistrict(rawGeo);
       const exact = names.filter(x => canonicalDistrict(x) === geoCanon);
       if (exact.length === 1) return exact[0];
-      const n = dn(rawGeo), k = kind(rawGeo);
+
+      const n = dn(rawGeo);
+      const hasExplicitPrefix = /\b(KABUPATEN|KAB|KOTA|CITY|REGENCY)\b/.test(norm(rawGeo));
+      const k = kind(rawGeo);
       let candidates = names.filter(x => dn(x) === n);
-      if (k) candidates = candidates.filter(x => (kind(x) || 'regency') === k);
+      if (hasExplicitPrefix && k) {
+        candidates = candidates.filter(x => (kind(x) || 'regency') === k);
+      }
       return candidates.length === 1 ? candidates[0] : null;
     }
 
