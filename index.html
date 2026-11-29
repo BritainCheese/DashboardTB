@@ -54,6 +54,8 @@
       --shadow-sm: 0 2px 8px rgba(0, 115, 119, 0.05);
       --shadow-md: 0 8px 24px rgba(0, 115, 119, 0.08);
       --overlay-bg: rgba(238, 245, 244, 0.76);
+      --loader-track: #cbeee7;
+      --loader-accent: #007377;
     }
 
     html.dark {
@@ -91,6 +93,8 @@
       --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
       --overlay-bg: rgba(11, 23, 25, 0.80);
+      --loader-track: #1b3639;
+      --loader-accent: #16AF98;
       color-scheme: dark;
     }
 
@@ -129,43 +133,29 @@
       pointer-events: none;
     }
 
-    /* 5-Circle Kemenkes Pulsing Loader */
-    .loader-3 {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 28px;
-    }
-    .loader-3 .circle {
-      width: 1em;
-      height: 1em;
-      border-radius: 50%;
-      position: relative;
-    }
-    .loader-3 .circle:nth-child(1) { background-color: var(--deep-dark); }
-    .loader-3 .circle:nth-child(2) { background-color: var(--deep); }
-    .loader-3 .circle:nth-child(3) { background-color: var(--cyan); }
-    .loader-3 .circle:nth-child(4) { background-color: var(--teal); }
-    .loader-3 .circle:nth-child(5) { background-color: var(--green); }
+    /* Kemenkes Ring Spinner Loader */
+    .loader {
+      --color-1: var(--loader-track);
+      --color-2: var(--loader-accent);
+      --size: 1px;
 
-    .loader-3 .circle::before {
-      content: "";
-      inset: 0;
-      position: absolute;
+      width: calc(48 * var(--size));
+      height: calc(48 * var(--size));
+      border: calc(5 * var(--size)) solid var(--color-1);
+      border-bottom-color: var(--color-2);
       border-radius: 50%;
-      opacity: 0.5;
-      animation: animateLoader38 2s ease-out infinite;
+      display: inline-block;
+      box-sizing: border-box;
+      animation: rotation 1s linear infinite;
     }
-    .loader-3 .circle:nth-child(1)::before { background-color: var(--deep-dark); }
-    .loader-3 .circle:nth-child(2)::before { background-color: var(--deep); animation-delay: 0.2s; }
-    .loader-3 .circle:nth-child(3)::before { background-color: var(--cyan); animation-delay: 0.4s; }
-    .loader-3 .circle:nth-child(4)::before { background-color: var(--teal); animation-delay: 0.6s; }
-    .loader-3 .circle:nth-child(5)::before { background-color: var(--green); animation-delay: 0.8s; }
 
-    @keyframes animateLoader38 {
-      0% { transform: scale(1); opacity: 0.5; }
-      50%, 75% { transform: scale(2.5); opacity: 0.15; }
-      80%, 100% { transform: scale(2.5); opacity: 0; }
+    @keyframes rotation {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
     }
 
     header {
@@ -972,13 +962,7 @@
 <body>
   <!-- Kemenkes Blurred Loading Screen Overlay -->
   <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Memuat data">
-    <div class="loader-3" aria-hidden="true">
-      <div class="circle"></div>
-      <div class="circle"></div>
-      <div class="circle"></div>
-      <div class="circle"></div>
-      <div class="circle"></div>
-    </div>
+    <span class="loader" aria-hidden="true"></span>
   </div>
 
   <header>
