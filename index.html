@@ -53,6 +53,7 @@
       --kpi-7-val: #c56812;
       --shadow-sm: 0 2px 8px rgba(0, 115, 119, 0.05);
       --shadow-md: 0 8px 24px rgba(0, 115, 119, 0.08);
+      --overlay-bg: rgba(238, 245, 244, 0.76);
     }
 
     html.dark {
@@ -89,6 +90,7 @@
       --kpi-7-val: #f6a654;
       --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+      --overlay-bg: rgba(11, 23, 25, 0.80);
       color-scheme: dark;
     }
 
@@ -104,6 +106,66 @@
       font: 14px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Full-Screen Kemenkes Blur Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--overlay-bg);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      backdrop-filter: blur(12px) saturate(135%);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .loading-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* 5-Circle Kemenkes Pulsing Loader */
+    .loader-3 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    .loader-3 .circle {
+      width: 1em;
+      height: 1em;
+      border-radius: 50%;
+      position: relative;
+    }
+    .loader-3 .circle:nth-child(1) { background-color: var(--deep-dark); }
+    .loader-3 .circle:nth-child(2) { background-color: var(--deep); }
+    .loader-3 .circle:nth-child(3) { background-color: var(--cyan); }
+    .loader-3 .circle:nth-child(4) { background-color: var(--teal); }
+    .loader-3 .circle:nth-child(5) { background-color: var(--green); }
+
+    .loader-3 .circle::before {
+      content: "";
+      inset: 0;
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.5;
+      animation: animateLoader38 2s ease-out infinite;
+    }
+    .loader-3 .circle:nth-child(1)::before { background-color: var(--deep-dark); }
+    .loader-3 .circle:nth-child(2)::before { background-color: var(--deep); animation-delay: 0.2s; }
+    .loader-3 .circle:nth-child(3)::before { background-color: var(--cyan); animation-delay: 0.4s; }
+    .loader-3 .circle:nth-child(4)::before { background-color: var(--teal); animation-delay: 0.6s; }
+    .loader-3 .circle:nth-child(5)::before { background-color: var(--green); animation-delay: 0.8s; }
+
+    @keyframes animateLoader38 {
+      0% { transform: scale(1); opacity: 0.5; }
+      50%, 75% { transform: scale(2.5); opacity: 0.15; }
+      80%, 100% { transform: scale(2.5); opacity: 0; }
     }
 
     header {
@@ -420,32 +482,27 @@
     }
     #download:hover:not(:disabled) { background: var(--btn-sec-hover); box-shadow: none; }
     #refresh {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    #refresh .refresh-svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #refresh:hover:not(:disabled) .refresh-svg {
+      transform: rotate(180deg);
+    }
+    #refresh:disabled .refresh-svg {
+      animation: refresh-spin 0.75s linear infinite;
+    }
+    @keyframes refresh-spin {
+      to { transform: rotate(360deg); }
+    }
 
-#refresh .refresh-svg {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#refresh:hover:not(:disabled) .refresh-svg {
-  transform: rotate(180deg);
-}
-
-#refresh:disabled .refresh-svg {
-  animation: refresh-spin 0.75s linear infinite;
-}
-
-@keyframes refresh-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
     main { min-width: 0; }
 
     .hero-grid {
@@ -913,6 +970,17 @@
   </script>
 </head>
 <body>
+  <!-- Kemenkes Blurred Loading Screen Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Memuat data">
+    <div class="loader-3" aria-hidden="true">
+      <div class="circle"></div>
+      <div class="circle"></div>
+      <div class="circle"></div>
+      <div class="circle"></div>
+      <div class="circle"></div>
+    </div>
+  </div>
+
   <header>
     <div class="header-inner">
       <div class="brand">
@@ -993,24 +1061,24 @@
       </div>
 
       <button id="download" type="button" title="Unduh file Excel (.xlsx)">Download XLSX</button>
-     <button id="refresh" type="button">
-  <svg class="refresh-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <g>
-      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-      <path d="M3 3v5h5" />
-      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-      <path d="M16 16h5v5" />
-      <animateTransform
-        attributeName="transform"
-        type="rotate"
-        values="0 12 12; 18 12 12; 0 12 12"
-        keyTimes="0; 0.5; 1"
-        dur="3.2s"
-        repeatCount="indefinite" />
-    </g>
-  </svg>
-  <span>Muat ulang data</span>
-</button>
+      <button id="refresh" type="button">
+        <svg class="refresh-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g>
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+            <animateTransform
+              attributeName="transform"
+              type="rotate"
+              values="0 12 12; 18 12 12; 0 12 12"
+              keyTimes="0; 0.5; 1"
+              dur="3.2s"
+              repeatCount="indefinite" />
+          </g>
+        </svg>
+        <span>Muat ulang data</span>
+      </button>
       <p><small>Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</small></p>
     </aside>
 
@@ -1090,7 +1158,14 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-    // Normalizes case, accents, punctuation, and spaces
+    function showLoader() {
+      $('loadingOverlay')?.classList.remove('is-hidden');
+    }
+
+    function hideLoader() {
+      $('loadingOverlay')?.classList.add('is-hidden');
+    }
+
     const keyNorm = s => String(s || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -1099,7 +1174,6 @@
       .replace(/\s+/g, ' ')
       .trim();
 
-    // Canonical province key mapping (handles "DI YOGYAKARTA" vs "DAERAH ISTIMEWA YOGYAKARTA" vs "DIY", "DKI JAKARTA" vs "JAKARTA", etc.)
     const provKey = s => {
       const n = keyNorm(s)
         .replace(/\bDAERAH ISTIMEWA\b/g, 'DI')
@@ -1113,7 +1187,6 @@
       return n;
     };
 
-    // Strips admin prefixes and collapses spaces for resilient ADM2 lookup (e.g., "Gunungkidul" == "Gunung Kidul", "Kota Yogyakarta" -> "YOGYAKARTA")
     const adm2Core = s => keyNorm(s)
       .replace(/\b(KABUPATEN|KAB|KOTA|CITY|REGENCY|ADMINISTRASI|ADMINISTRATIF|ADM)\b/g, ' ')
       .replace(/\bKEP\b/g, 'KEPULAUAN')
@@ -1499,7 +1572,7 @@
       tableRows = [['Provinsi', 'Kabupaten/Kota', ...labels], ...rows.map(r => [r.p, r.d, ...values(r[g], f)])];
       renderColumnToggles();
       drawTable();
-      drawMap(forceMap);
+      return drawMap(forceMap);
     }
 
     function renderColumnToggles() {
@@ -1532,6 +1605,7 @@
     async function load() {
       const button = $('refresh');
       button.disabled = true;
+      showLoader();
       $('date').textContent = 'Memuat data terbaru...';
       try {
         const [response, freshRelations] = await Promise.all([
@@ -1558,12 +1632,13 @@
         if (districtSelect.hasValue(d)) districtSelect.value = d;
         if (metricSelect.hasValue(m)) metricSelect.value = m;
         lastExtent = '';
-        render(true);
+        await render(true);
       } catch (e) {
         $('date').textContent = 'Gagal memuat: ' + e.message + (db ? ' (menampilkan data terakhir)' : '');
         console.error(e);
       } finally {
         button.disabled = false;
+        hideLoader();
       }
     }
 
@@ -1870,14 +1945,12 @@
       $('mapNote').textContent = 'Memuat batas wilayah...';
 
       try {
-        // Always cross dynamically with the Google Sheets relation table
         relationRows = await loadRelationTable(false);
         if (run !== mapRun) return;
 
         const provinces = await boundaries('ADM1');
         if (run !== mapRun) return;
 
-        // Build ADM1 <-> MasterProvince relation map using canonical province keys
         const adm1ToMp1 = new Map();
         const mp1ToAdm1 = new Map();
         const dbProvByKey = new Map();
@@ -1933,7 +2006,6 @@
           scope = db.data.filter(r => r.p === selectedProv);
           const provRelations = relationRows.filter(r => keyNorm(r.mp1) === selNorm || provKey(r.mp1) === selCanon);
 
-          // Map MasterDistrictCity from relation table to actual district label in db.data
           const dbDistByExact = new Map();
           const dbDistByCore = new Map();
           scope.forEach(r => {
@@ -1955,7 +2027,6 @@
             return mp2;
           };
 
-          // Index ADM2 across all provinces to detect duplicate district names (e.g., Malang, Bogor, Semarang)
           const adm2ProvinceSets = new Map();
           relationRows.forEach(r => {
             const pCanon = provKey(r.mp1);
