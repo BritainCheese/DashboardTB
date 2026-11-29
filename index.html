@@ -1559,9 +1559,9 @@
       $('resetMap').disabled = !hasMapClick;
 
       if (clickedDistrict) {
-        $('mapBadge').textContent = 'Sorotan: ' + clickedDistrict;
+        $('mapBadge').textContent = clickedDistrict;
       } else if (clickedProvince) {
-        $('mapBadge').textContent = 'Sorotan: ' + clickedProvince;
+        $('mapBadge').textContent = clickedProvince;
       } else {
         $('mapBadge').textContent = isNational ? 'Level: Provinsi (NASIONAL)' : 'Level: Kab/Kota (' + selectedProv + ')';
       }
