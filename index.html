@@ -419,7 +419,33 @@
       margin-top: 14px;
     }
     #download:hover:not(:disabled) { background: var(--btn-sec-hover); box-shadow: none; }
+    #refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
 
+#refresh .refresh-svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#refresh:hover:not(:disabled) .refresh-svg {
+  transform: rotate(180deg);
+}
+
+#refresh:disabled .refresh-svg {
+  animation: refresh-spin 0.75s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
     main { min-width: 0; }
 
     .hero-grid {
@@ -967,7 +993,24 @@
       </div>
 
       <button id="download" type="button" title="Unduh file Excel (.xlsx)">Download XLSX</button>
-      <button id="refresh" type="button">Muat ulang data</button>
+     <button id="refresh" type="button">
+  <svg class="refresh-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g>
+      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+      <path d="M16 16h5v5" />
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        values="0 12 12; 18 12 12; 0 12 12"
+        keyTimes="0; 0.5; 1"
+        dur="3.2s"
+        repeatCount="indefinite" />
+    </g>
+  </svg>
+  <span>Muat ulang data</span>
+</button>
       <p><small>Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</small></p>
     </aside>
 
