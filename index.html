@@ -405,7 +405,8 @@
       font-weight: 600;
       text-overflow: ellipsis;
     }
-    .combo-input.is-national { color: var(--heading); font-weight: 700; }
+    .combo-input.is-national { color: var(--green); font-weight: 700; }
+    #provinceCombo .combo-option.is-all { color: var(--green); }
     .combo-chevron {
       position: absolute;
       right: 10px;
@@ -1274,6 +1275,10 @@
       input.addEventListener('focus', () => { input.select(); openMenu(true); });
       input.addEventListener('click', () => { if (!isOpen) openMenu(true); });
       input.addEventListener('input', () => {
+        if (comboId === 'provinceCombo') {
+          input.classList.remove('is-national');
+          if (input.value.startsWith('• ')) input.value = input.value.slice(2);
+        }
         if (!isOpen) {
           isOpen = true;
           root.classList.add('open');
@@ -1433,7 +1438,7 @@
         if (found) { ordered.push(found); used.add(found); }
       });
       uniqueRaw.filter(raw => !used.has(raw)).sort().forEach(raw => ordered.push(raw));
-      provinceSelect.setOptions(ordered, 'NASIONAL');
+      provinceSelect.setOptions(ordered, '• NASIONAL');
     }
 
     function fitMapTightly(bounds) {
