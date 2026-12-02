@@ -352,8 +352,10 @@
       top: 14px;
       padding: 16px;
       z-index: 20;
+      font-size: 13px;
     }
     aside h2 {
+      font-size: 14px;
       padding-bottom: 9px;
       border-bottom: 1px solid var(--line);
       margin-bottom: 4px;
@@ -361,11 +363,20 @@
     aside label {
       display: block;
       font-weight: 700;
-      font-size: 11px;
+      font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
       margin: 12px 0 5px;
+    }
+    aside .combo-input,
+    aside .combo-option,
+    aside button {
+      font-size: 12px;
+    }
+    aside .combo-empty,
+    aside p small {
+      font-size: 11px;
     }
 
     input:not(#input):not(.ui-checkbox), button {
@@ -543,18 +554,18 @@
     .kpi:nth-child(7) { border-top-color: var(--orange); }
     .kpi small {
       display: block;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
       line-height: 1.28;
     }
-    .kpi:nth-child(1) small { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .kpi:nth-child(1) small { font-size: 14px; font-weight: 700; color: var(--ink); }
     .kpi b {
       display: block;
       width: 100%;
       margin-top: 4px;
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(16px, 1.45vw, 21px);
+      font-size: clamp(17px, 1.45vw, 22px);
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--heading);
@@ -562,7 +573,7 @@
       text-align: right;
       line-height: 1.15;
     }
-    .kpi:nth-child(1) b { width: auto; margin-top: 0; font-size: clamp(21px, 2.15vw, 29px); }
+    .kpi:nth-child(1) b { width: auto; margin-top: 0; font-size: clamp(22px, 2.15vw, 30px); }
     .kpi:nth-child(7) b { color: var(--kpi-7-val); }
 
     .panels {
@@ -759,7 +770,7 @@
       grid-column: 1;
       grid-row: 1;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 400;
       color: var(--heading);
       padding-top: 2px;
       padding-right: 4px;
@@ -770,7 +781,7 @@
       align-items: flex-start;
       gap: 7px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1.3;
       color: var(--ink);
       cursor: pointer;
@@ -929,8 +940,8 @@
       .cards { gap: 8px; }
       .kpi { padding: 9px 10px; min-width: 0; }
       .kpi:nth-child(1) { padding: 12px; gap: 8px; }
-      .kpi b { overflow-wrap: anywhere; font-size: clamp(15px, 1.15vw, 19px); }
-      .kpi:nth-child(1) b { font-size: clamp(19px, 1.65vw, 26px); }
+      .kpi b { overflow-wrap: anywhere; font-size: clamp(16px, 1.15vw, 20px); }
+      .kpi:nth-child(1) b { font-size: clamp(20px, 1.65vw, 27px); }
     }
     @media (max-width: 1120px) {
       .hero-grid { grid-template-columns: 1fr; }
@@ -960,7 +971,7 @@
       .table-actions { flex: 1 1 100%; }
       .table-actions #search { min-width: 0; }
       .kpi:nth-child(1) { padding: 13px 14px; min-height: 82px; }
-      .kpi:nth-child(1) b { font-size: 21px; }
+      .kpi:nth-child(1) b { font-size: 22px; }
     }
   </style>
   <script>
