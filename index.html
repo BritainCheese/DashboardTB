@@ -921,6 +921,73 @@
       letter-spacing: 0.01em;
     }
 
+    /* Floating Glassmorphism Language Toggle Button */
+    .lang-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1000;
+      width: auto;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px 7px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--value);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 8px 28px rgba(0, 88, 91, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      backdrop-filter: blur(14px) saturate(160%);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+    html.dark .lang-fab {
+      background: rgba(18, 36, 38, 0.72);
+      color: var(--value);
+      border: 1px solid rgba(58, 211, 188, 0.24);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .lang-fab:hover:not(:disabled) {
+      filter: none;
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 12px 32px rgba(0, 88, 91, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    html.dark .lang-fab:hover:not(:disabled) {
+      background: rgba(23, 46, 49, 0.86);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .lang-fab:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .lang-fab-flag {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: block;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }
+    html.dark .lang-fab-flag {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+    .lang-fab-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1;
+    }
+    .lang-fab-code .is-inactive {
+      opacity: 0.48;
+      font-weight: 600;
+    }
+
     html.dark .leaflet-control-attribution {
       background: rgba(18, 36, 38, 0.85);
       color: var(--muted);
@@ -972,6 +1039,7 @@
       .table-actions #search { min-width: 0; }
       .kpi:nth-child(1) { padding: 13px 14px; min-height: 82px; }
       .kpi:nth-child(1) b { font-size: 22px; }
+      .lang-fab { right: 14px; bottom: 14px; }
     }
   </style>
   <script>
@@ -991,7 +1059,7 @@
       <div class="brand">
         <img src="./favicon_f44d1301.png" alt="Logo Dashboard Tracing TB CKG" class="brand-logo">
         <div>
-          <h1>Dashboard Tracing TB Terintegrasi CKG</h1>
+          <h1 id="headerTitle">Dashboard Tracing TB Terintegrasi CKG</h1>
           <small id="date">Memuat data...</small>
         </div>
       </div>
@@ -1028,8 +1096,8 @@
 
   <div class="layout">
     <aside>
-      <h2>Filter data</h2>
-      <label for="provinceInput">Provinsi</label>
+      <h2 id="filterHeading">Filter data</h2>
+      <label id="provinceLabel" for="provinceInput">Provinsi</label>
       <div class="combo" id="provinceCombo">
         <div class="combo-control">
           <input id="provinceInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari provinsi..." role="combobox" aria-expanded="false" aria-autocomplete="list">
@@ -1038,7 +1106,7 @@
         <div class="combo-menu" role="listbox"></div>
       </div>
 
-      <label for="districtInput">Kabupaten/Kota</label>
+      <label id="districtLabel" for="districtInput">Kabupaten/Kota</label>
       <div class="combo" id="districtCombo">
         <div class="combo-control">
           <input id="districtInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari kabupaten/kota..." role="combobox" aria-expanded="false" aria-autocomplete="list">
@@ -1047,7 +1115,7 @@
         <div class="combo-menu" role="listbox"></div>
       </div>
 
-      <label for="groupInput">Populasi</label>
+      <label id="groupLabel" for="groupInput">Populasi</label>
       <div class="combo" id="groupCombo">
         <div class="combo-control">
           <input id="groupInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari populasi..." role="combobox" aria-expanded="false" aria-autocomplete="list">
@@ -1056,7 +1124,7 @@
         <div class="combo-menu" role="listbox"></div>
       </div>
 
-      <label for="metricInput">Indikator peta / peringkat</label>
+      <label id="metricLabel" for="metricInput">Indikator peta / peringkat</label>
       <div class="combo" id="metricCombo">
         <div class="combo-control">
           <input id="metricInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari indikator..." role="combobox" aria-expanded="false" aria-autocomplete="list">
@@ -1082,16 +1150,16 @@
               repeatCount="indefinite" />
           </g>
         </svg>
-        <span>Muat ulang data</span>
+        <span id="refreshLabel">Muat ulang data</span>
       </button>
-      <p><small>Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</small></p>
+      <p><small id="sidebarNote">Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</small></p>
     </aside>
 
     <main>
       <div class="hero-grid">
         <section>
           <div class="map-head">
-            <h2>Distribusi</h2>
+            <h2 id="mapHeading">Distribusi</h2>
             <div class="map-head-right">
               <span id="mapBadge" class="map-badge">NASIONAL</span>
               <button id="resetMap" type="button" class="map-reset-btn" title="Reset pilihan peta">
@@ -1099,7 +1167,7 @@
                   <path d="M3 10a7 7 0 1 0 2.05-4.95L3 7"/>
                   <path d="M3 3v4h4"/>
                 </svg>
-                <span>Reset</span>
+                <span id="resetMapLabel">Reset</span>
               </button>
             </div>
           </div>
@@ -1113,22 +1181,22 @@
 
       <div class="panels">
         <section>
-          <h2>Peringkat wilayah</h2>
+          <h2 id="rankingHeading">Peringkat wilayah</h2>
           <div class="scroll" id="ranking"></div>
         </section>
 
         <section>
-          <h2>Capaian target tracing</h2>
+          <h2 id="targetHeading">Capaian target tracing</h2>
           <div id="target"></div>
-          <small>Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.</small>
+          <small id="targetNote">Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.</small>
         </section>
       </div>
 
       <section>
         <div class="tabletop">
           <div>
-            <h2>Rincian wilayah</h2>
-            <small>Klik judul kolom untuk mengurutkan data.</small>
+            <h2 id="tableHeading">Rincian wilayah</h2>
+            <small id="tableSubheading">Klik judul kolom untuk mengurutkan data.</small>
           </div>
           <div class="table-actions">
             <input id="search" type="search" placeholder="Cari provinsi / kabupaten..." aria-label="Cari wilayah">
@@ -1144,6 +1212,12 @@
 
   <footer>dashboard-tb-ckg v0.1 (initial-release) &#9642; GeoJSON &#9642; GoogleScript</footer>
 
+  <!-- Floating Glassmorphism Language Toggle Button -->
+  <button id="langToggle" type="button" class="lang-fab" aria-label="Switch language (EN/ID)" title="Switch language (EN / ID)">
+    <span id="langFlag" aria-hidden="true"></span>
+    <span id="langCode" class="lang-fab-code"></span>
+  </button>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycby-K0xaIFCQtK-YLdkROMZ-k_v51aLFo5f3Y0N7mptFzoLC7e-2xv_mpILc1NfYPnk2/exec';
     const RELATION_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1OdGIng8-62Nm8NwNUm3wOT_GVBsMjad03e23Vftuc7M/gviz/tq?tqx=out:csv&gid=0';
@@ -1153,15 +1227,220 @@
       'https://cdn.jsdelivr.net/gh/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces@main/GeoJSON/indonesia-38-provinces.geojson'
     ];
 
-    let db, relationRows = [], exportRows = [], tableRows = [], hiddenColumns = new Set(), sortLabel = 'Provinsi', sortDir = 1;
+    const FLAG_SVGS = {
+      id: '<svg class="lang-fab-flag" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><clipPath id="flag-clip-id"><circle cx="16" cy="16" r="16"/></clipPath><g clip-path="url(#flag-clip-id)"><rect width="32" height="16" y="0" fill="#CE1126"/><rect width="32" height="16" y="16" fill="#FFFFFF"/></g></svg>',
+      en: '<svg class="lang-fab-flag" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><clipPath id="flag-clip-en"><circle cx="16" cy="16" r="16"/></clipPath><g clip-path="url(#flag-clip-en)"><rect width="32" height="32" fill="#012169"/><path d="M0,0 L32,32 M32,0 L0,32" stroke="#FFFFFF" stroke-width="6"/><path d="M0,0 L32,32 M32,0 L0,32" stroke="#C8102E" stroke-width="3.2"/><path d="M16,0 V32 M0,16 H32" stroke="#FFFFFF" stroke-width="10"/><path d="M16,0 V32 M0,16 H32" stroke="#C8102E" stroke-width="6"/></g></svg>'
+    };
+
+    const I18N = {
+      id: {
+        pageTitle: 'Dashboard Tracing TB CKG',
+        headerTitle: 'Dashboard Tracing TB Terintegrasi CKG',
+        loadingData: 'Memuat data...',
+        loadingLatest: 'Memuat data terbaru...',
+        loadingMap: 'Memuat peta...',
+        loadingBoundaries: 'Memuat batas wilayah...',
+        themeToggleTitle: 'Ubah mode terang / gelap',
+        langToggleTitle: 'Ganti bahasa ke English (EN)',
+        filterHeading: 'Filter data',
+        provinceLabel: 'Provinsi',
+        provincePlaceholder: 'Cari provinsi...',
+        nationalOption: '• NASIONAL',
+        nationalBadge: 'NASIONAL',
+        districtLabel: 'Kabupaten/Kota',
+        districtPlaceholder: 'Cari kabupaten/kota...',
+        allDistrictsOption: 'Semua kabupaten/kota',
+        groupLabel: 'Populasi',
+        groupPlaceholder: 'Cari populasi...',
+        metricLabel: 'Indikator peta / peringkat',
+        metricPlaceholder: 'Cari indikator...',
+        downloadBtn: 'Download XLSX',
+        downloadTitle: 'Unduh file Excel (.xlsx)',
+        preparingDownload: 'Menyiapkan...',
+        refreshBtn: 'Muat ulang data',
+        sidebarNote: 'Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.',
+        mapHeading: 'Distribusi',
+        resetMapBtn: 'Reset',
+        resetMapTitle: 'Reset pilihan peta',
+        mapNoteInitial: 'Klik wilayah pada peta untuk menyoroti ringkasan indikator.',
+        mapNoteClickProv: 'Klik provinsi pada peta untuk melihat angka ringkasan. ',
+        mapNoteClickDist: 'Klik kabupaten/kota pada peta untuk melihat angka ringkasan. ',
+        mapMatchedText: (m, v) => `${m} dari ${v} wilayah data cocok dengan batas peta.`,
+        mapUnmatchedPrefix: ' Belum cocok: ',
+        mapLegendSuffix: '- Abu-abu: data tidak tersedia / nama tidak cocok',
+        mapUnavailable: msg => `Peta tidak tersedia: ${msg}. Gunakan tabel rincian wilayah.`,
+        leafletUnavailable: 'Leaflet tidak tersedia. Periksa koneksi internet.',
+        rankingHeading: 'Peringkat wilayah',
+        targetHeading: 'Capaian target tracing',
+        targetNote: 'Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.',
+        targetDistrictUnavailable: 'Target kabupaten/kota tidak tersedia.',
+        targetLocus: 'Target lokus',
+        targetPeople: 'Target orang',
+        targetRealization: 'Realisasi',
+        targetAchievement: 'Capaian terhadap target',
+        tableHeading: 'Rincian wilayah',
+        tableSubheading: 'Klik judul kolom untuk mengurutkan data.',
+        searchPlaceholder: 'Cari provinsi / kabupaten...',
+        searchAria: 'Cari wilayah',
+        resetFiltersBtn: 'Reset filter',
+        tableCount: n => `${n} wilayah ditampilkan`,
+        columnsTitle: 'Kolom:',
+        comboEmpty: 'Tidak ada hasil yang cocok',
+        colProvince: 'Provinsi',
+        colDistrict: 'Kabupaten/Kota',
+        groups: {
+          t: 'Total (Kontak + Populasi Berisiko)',
+          c: 'Kontak serumah dan erat',
+          r: 'Populasi berisiko'
+        },
+        defLabels: {
+          c: ['Kasus indeks', 'Kontak ditracing', 'Rontgen toraks', 'Terduga TB', 'Diagnosis TB', 'Sakit TB', 'Memulai TPT'],
+          r: ['Populasi ditracing', 'Riwayat kontak TB', 'Rontgen toraks', 'Terduga TB', 'Diagnosis TCM', 'Diagnosis TB', 'Sakit TB', 'Mendapat TPT'],
+          t: ['Total dilakukan tracing', 'Total rontgen toraks', 'Total terduga TB', 'Total diperiksa diagnosis TB', 'Total sakit TB', 'Total mendapat/ memulai TPT']
+        },
+        derivedMetrics: ['Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)'],
+        loadError: (msg, hasDb) => `Gagal memuat: ${msg}${hasDb ? ' (menampilkan data terakhir)' : ''}`,
+        excelError: msg => `Gagal mengunduh file Excel: ${msg}`
+      },
+      en: {
+        pageTitle: 'TB Tracing CKG Dashboard',
+        headerTitle: 'Integrated CKG TB Tracing Dashboard',
+        loadingData: 'Loading data...',
+        loadingLatest: 'Loading latest data...',
+        loadingMap: 'Loading map...',
+        loadingBoundaries: 'Loading administrative boundaries...',
+        themeToggleTitle: 'Switch light / dark mode',
+        langToggleTitle: 'Switch language to Bahasa Indonesia (ID)',
+        filterHeading: 'Data filters',
+        provinceLabel: 'Province',
+        provincePlaceholder: 'Search province...',
+        nationalOption: '• NATIONAL',
+        nationalBadge: 'NATIONAL',
+        districtLabel: 'District/City',
+        districtPlaceholder: 'Search district/city...',
+        allDistrictsOption: 'All districts/cities',
+        groupLabel: 'Population',
+        groupPlaceholder: 'Search population...',
+        metricLabel: 'Map / ranking indicator',
+        metricPlaceholder: 'Search indicator...',
+        downloadBtn: 'Download XLSX',
+        downloadTitle: 'Download Excel file (.xlsx)',
+        preparingDownload: 'Preparing...',
+        refreshBtn: 'Reload data',
+        sidebarNote: 'Ratios are calculated from total numerator and denominator. Targets are available at the provincial level.',
+        mapHeading: 'Distribution',
+        resetMapBtn: 'Reset',
+        resetMapTitle: 'Reset map selection',
+        mapNoteInitial: 'Click an area on the map to highlight indicator summary.',
+        mapNoteClickProv: 'Click a province on the map to view summary figures. ',
+        mapNoteClickDist: 'Click a district/city on the map to view summary figures. ',
+        mapMatchedText: (m, v) => `${m} of ${v} data regions matched map boundaries.`,
+        mapUnmatchedPrefix: ' Unmatched: ',
+        mapLegendSuffix: '- Gray: data unavailable / unmatched name',
+        mapUnavailable: msg => `Map unavailable: ${msg}. Use the regional breakdown table.`,
+        leafletUnavailable: 'Leaflet is unavailable. Please check your internet connection.',
+        rankingHeading: 'Regional ranking',
+        targetHeading: 'Tracing target achievement',
+        targetNote: 'Source: Locus Achievement; total population per source definition.',
+        targetDistrictUnavailable: 'District/city targets are unavailable.',
+        targetLocus: 'Target loci',
+        targetPeople: 'Target individuals',
+        targetRealization: 'Achievement',
+        targetAchievement: 'Progress toward target',
+        tableHeading: 'Regional breakdown',
+        tableSubheading: 'Click column headers to sort data.',
+        searchPlaceholder: 'Search province / district...',
+        searchAria: 'Search region',
+        resetFiltersBtn: 'Reset filters',
+        tableCount: n => `${n} regions displayed`,
+        columnsTitle: 'Columns:',
+        comboEmpty: 'No matching results',
+        colProvince: 'Province',
+        colDistrict: 'District/City',
+        groups: {
+          t: 'Total (Contacts + At-Risk Population)',
+          c: 'Household and close contacts',
+          r: 'At-risk population'
+        },
+        defLabels: {
+          c: ['Index cases', 'Contacts traced', 'Chest X-ray', 'Presumptive TB', 'TB diagnosis', 'Active TB', 'Initiated TPT'],
+          r: ['Population traced', 'History of TB contact', 'Chest X-ray', 'Presumptive TB', 'GeneXpert (TCM) diagnosis', 'TB diagnosis', 'Active TB', 'Received TPT'],
+          t: ['Total traced', 'Total chest X-ray', 'Total presumptive TB', 'Total tested for TB diagnosis', 'Total active TB', 'Total received/initiated TPT']
+        },
+        derivedMetrics: ['TB Yield (%)', 'Presumptive proportion (%)', 'Active TB proportion among presumptive (%)'],
+        loadError: (msg, hasDb) => `Failed to load: ${msg}${hasDb ? ' (showing last loaded data)' : ''}`,
+        excelError: msg => `Failed to download Excel file: ${msg}`
+      }
+    };
+
+    let currentLang = localStorage.getItem('tb_ckg_lang') === 'en' ? 'en' : 'id';
+    const tStr = () => I18N[currentLang];
+
+    let db, relationRows = [], exportRows = [], tableRows = [], hiddenColumns = new Set(), sortColIdx = 0, sortDir = 1;
     let clickedProvince = null, clickedDistrict = null;
     let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, currentFitBounds = null, mapResizeObserver = null, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
 
     const $ = id => document.getElementById(id);
-    const fmt = x => x == null ? '-' : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(x);
+    const fmt = x => x == null ? '-' : new Intl.NumberFormat(currentLang === 'en' ? 'en-US' : 'id-ID', { maximumFractionDigits: 2 }).format(x);
     const pct = (a, b) => a == null || !b ? null : 100 * a / b;
     const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+    function updateLangButton() {
+      const btn = $('langToggle');
+      const flagEl = $('langFlag');
+      const codeEl = $('langCode');
+      if (!btn || !flagEl || !codeEl) return;
+      flagEl.innerHTML = FLAG_SVGS[currentLang];
+      codeEl.innerHTML = currentLang === 'id'
+        ? '<span>ID</span><span class="is-inactive">/ EN</span>'
+        : '<span>EN</span><span class="is-inactive">/ ID</span>';
+      btn.title = tStr().langToggleTitle;
+      btn.setAttribute('aria-label', tStr().langToggleTitle);
+    }
+
+    function applyStaticTranslations() {
+      const tr = tStr();
+      document.documentElement.lang = currentLang;
+      document.title = tr.pageTitle;
+      $('headerTitle').textContent = tr.headerTitle;
+      $('loadingOverlay')?.setAttribute('aria-label', tr.loadingData);
+      document.querySelector('.switch')?.setAttribute('title', tr.themeToggleTitle);
+      document.querySelector('.switch')?.setAttribute('aria-label', tr.themeToggleTitle);
+
+      $('filterHeading').textContent = tr.filterHeading;
+      $('provinceLabel').textContent = tr.provinceLabel;
+      $('provinceInput').placeholder = tr.provincePlaceholder;
+      $('districtLabel').textContent = tr.districtLabel;
+      $('districtInput').placeholder = tr.districtPlaceholder;
+      $('groupLabel').textContent = tr.groupLabel;
+      $('groupInput').placeholder = tr.groupPlaceholder;
+      $('metricLabel').textContent = tr.metricLabel;
+      $('metricInput').placeholder = tr.metricPlaceholder;
+      $('download').textContent = tr.downloadBtn;
+      $('download').title = tr.downloadTitle;
+      $('refreshLabel').textContent = tr.refreshBtn;
+      $('sidebarNote').textContent = tr.sidebarNote;
+
+      $('mapHeading').textContent = tr.mapHeading;
+      $('resetMapLabel').textContent = tr.resetMapBtn;
+      $('resetMap').title = tr.resetMapTitle;
+      if (!db) {
+        $('date').textContent = tr.loadingData;
+        $('map').textContent = tr.loadingMap;
+        $('mapNote').textContent = tr.mapNoteInitial;
+      }
+
+      $('rankingHeading').textContent = tr.rankingHeading;
+      $('targetHeading').textContent = tr.targetHeading;
+      $('targetNote').textContent = tr.targetNote;
+      $('tableHeading').textContent = tr.tableHeading;
+      $('tableSubheading').textContent = tr.tableSubheading;
+      $('search').placeholder = tr.searchPlaceholder;
+      $('search').setAttribute('aria-label', tr.searchAria);
+      $('resetFilters').textContent = tr.resetFiltersBtn;
+      updateLangButton();
+    }
 
     let loadingScroll = null;
     function showLoader() {
@@ -1238,10 +1517,10 @@
       }
 
       function renderMenu(filterText = '') {
-        const q = filterText.trim().toLocaleLowerCase('id');
-        const filtered = q ? items.filter(it => it.label.toLocaleLowerCase('id').includes(q)) : items;
+        const q = filterText.trim().toLocaleLowerCase(currentLang === 'en' ? 'en' : 'id');
+        const filtered = q ? items.filter(it => it.label.toLocaleLowerCase(currentLang === 'en' ? 'en' : 'id').includes(q)) : items;
         if (!filtered.length) {
-          menu.innerHTML = '<div class="combo-empty">Tidak ada hasil yang cocok</div>';
+          menu.innerHTML = '<div class="combo-empty">' + esc(tStr().comboEmpty) + '</div>';
           activeIndex = -1;
           return;
         }
@@ -1360,12 +1639,18 @@
     const groupSelect = createSearchableSelect('groupCombo', () => { metrics(); render(false); });
     const metricSelect = createSearchableSelect('metricCombo', () => render(false));
 
-    groupSelect.setOptions([
-      { value: 't', label: 'Total (Kontak + Populasi Berisiko)' },
-      { value: 'c', label: 'Kontak serumah dan erat' },
-      { value: 'r', label: 'Populasi berisiko' }
-    ]);
-    groupSelect.value = 't';
+    function populateGroupOptions() {
+      const g = tStr().groups;
+      const cur = groupSelect.value || 't';
+      groupSelect.setOptions([
+        { value: 't', label: g.t },
+        { value: 'c', label: g.c },
+        { value: 'r', label: g.r }
+      ]);
+      groupSelect.value = cur;
+    }
+
+    populateGroupOptions();
 
     const PROVINCE_ORDER = [
       'ACEH', 'SUMATERA UTARA', 'SUMATERA BARAT', 'RIAU', 'KEPULAUAN RIAU', 'JAMBI',
@@ -1380,9 +1665,9 @@
     ];
 
     const defs = {
-      c: { labels: ['Kasus indeks', 'Kontak ditracing', 'Rontgen toraks', 'Terduga TB', 'Diagnosis TB', 'Sakit TB', 'Memulai TPT'], trace: 1, x: 2, s: 3, dx: 4, tb: 5, tpt: 6 },
-      r: { labels: ['Populasi ditracing', 'Riwayat kontak TB', 'Rontgen toraks', 'Terduga TB', 'Diagnosis TCM', 'Diagnosis TB', 'Sakit TB', 'Mendapat TPT'], trace: 0, x: 2, s: 3, dx: 5, tb: 6, tpt: 7 },
-      t: { labels: ['Total dilakukan tracing', 'Total rontgen toraks', 'Total terduga TB', 'Total diperiksa diagnosis TB', 'Total sakit TB', 'Total mendapat/ memulai TPT'], trace: 0, x: 1, s: 2, dx: 3, tb: 4, tpt: 5 }
+      c: { get labels() { return tStr().defLabels.c; }, trace: 1, x: 2, s: 3, dx: 4, tb: 5, tpt: 6 },
+      r: { get labels() { return tStr().defLabels.r; }, trace: 0, x: 2, s: 3, dx: 5, tb: 6, tpt: 7 },
+      t: { get labels() { return tStr().defLabels.t; }, trace: 0, x: 1, s: 2, dx: 3, tb: 4, tpt: 5 }
     };
 
     function parseCsvRows(csvText) {
@@ -1449,7 +1734,7 @@
         if (found) { ordered.push(found); used.add(found); }
       });
       uniqueRaw.filter(raw => !used.has(raw)).sort().forEach(raw => ordered.push(raw));
-      provinceSelect.setOptions(ordered, '• NASIONAL');
+      provinceSelect.setOptions(ordered, tStr().nationalOption);
     }
 
     function fitMapTightly(bounds) {
@@ -1478,14 +1763,16 @@
 
     function districts() {
       const p = provinceSelect.value;
-      districtSelect.setOptions([...new Set(db.data.filter(x => !p || x.p === p).map(x => x.d))].sort(), 'Semua kabupaten/kota');
+      districtSelect.setOptions([...new Set(db.data.filter(x => !p || x.p === p).map(x => x.d))].sort(), tStr().allDistrictsOption);
       districtSelect.disabled = !p;
     }
 
-    function metrics() {
+    function metrics(preserveIndex = false) {
       const f = defs[groupSelect.value];
-      metricSelect.setOptions([...f.labels, 'Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)']);
-      metricSelect.selectedIndex = f.trace;
+      const prevIdx = metricSelect.selectedIndex;
+      const opts = [...f.labels, ...tStr().derivedMetrics];
+      metricSelect.setOptions(opts);
+      metricSelect.selectedIndex = (preserveIndex && prevIdx >= 0 && prevIdx < opts.length) ? prevIdx : f.trace;
     }
 
     const aggregate = (rows, g) => defs[g].labels.map((_, i) => !rows.length || rows.some(r => r[g][i] == null) ? null : rows.reduce((s, r) => s + r[g][i], 0));
@@ -1517,7 +1804,7 @@
       } else if (clickedProvince) {
         $('mapBadge').textContent = clickedProvince;
       } else {
-        $('mapBadge').textContent = isNational ? 'NASIONAL' : selectedProv;
+        $('mapBadge').textContent = isNational ? tStr().nationalBadge : selectedProv;
       }
     }
 
@@ -1525,7 +1812,7 @@
       if (!db) return;
       const g = groupSelect.value;
       const f = defs[g];
-      const labels = [...f.labels, 'Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)'];
+      const labels = [...f.labels, ...tStr().derivedMetrics];
       const activeProv = clickedProvince || provinceSelect.value;
       const activeDist = clickedDistrict || districtSelect.value;
       const rows = db.data.filter(r => (!activeProv || r.p === activeProv) && (!activeDist || r.d === activeDist));
@@ -1556,7 +1843,7 @@
       metrics();
       $('search').value = '';
       hiddenColumns.clear();
-      sortLabel = 'Provinsi';
+      sortColIdx = 0;
       sortDir = 1;
       lastExtent = '';
       render(true);
@@ -1564,13 +1851,14 @@
 
     function render(forceMap = false) {
       if (!db) return;
+      const tr = tStr();
       const p = provinceSelect.value;
       const d = districtSelect.value;
       const g = groupSelect.value;
       const f = defs[g];
       const mi = metricSelect.selectedIndex;
       const rows = db.data.filter(r => (!p || r.p === p) && (!d || r.d === d));
-      const labels = [...f.labels, 'Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)'];
+      const labels = [...f.labels, ...tr.derivedMetrics];
 
       renderCards();
 
@@ -1584,16 +1872,16 @@
       const t = sum('t'), act = sum('a');
 
       $('target').innerHTML = d
-        ? '<p><small>Target kabupaten/kota tidak tersedia.</small></p>'
-        : '<div class="line"><span>Target lokus</span><b>' + fmt(sum('l')) + '</b></div>' +
+        ? '<p><small>' + esc(tr.targetDistrictUnavailable) + '</small></p>'
+        : '<div class="line"><span>' + esc(tr.targetLocus) + '</span><b>' + fmt(sum('l')) + '</b></div>' +
           '<div class="target-stats">' +
-            '<div class="target-stat"><small>Target orang</small><b>' + fmt(t) + '</b></div>' +
-            '<div class="target-stat"><small>Realisasi</small><b>' + fmt(act) + '</b></div>' +
+            '<div class="target-stat"><small>' + esc(tr.targetPeople) + '</small><b>' + fmt(t) + '</b></div>' +
+            '<div class="target-stat"><small>' + esc(tr.targetRealization) + '</small><b>' + fmt(act) + '</b></div>' +
           '</div>' +
           '<div class="target-pct">' + fmt(pct(act, t)) + '%</div>' +
-          bars([{ name: 'Capaian terhadap target', v: act }], t);
+          bars([{ name: tr.targetAchievement, v: act }], t);
 
-      tableRows = [['Provinsi', 'Kabupaten/Kota', ...labels], ...rows.map(r => [r.p, r.d, ...values(r[g], f)])];
+      tableRows = [[tr.colProvince, tr.colDistrict, ...labels], ...rows.map(r => [r.p, r.d, ...values(r[g], f)])];
       renderColumnToggles();
       drawTable();
       return drawMap(forceMap);
@@ -1606,23 +1894,24 @@
       const splitIndex = Math.ceil(metricCols.length / 2);
 
       $('columnToggles').innerHTML =
-        '<span class="col-toggles-title">Kolom:</span>' +
+        '<span class="col-toggles-title">' + esc(tStr().columnsTitle) + '</span>' +
         metricCols.map((h, idx) => {
+          const colIdx = idx + 2;
           const row = idx < splitIndex ? 1 : 2;
           const col = (idx < splitIndex ? idx : idx - splitIndex) + 2;
           return '<label class="col-toggle-item" style="grid-row:' + row + ';grid-column:' + col + '">' +
-            '<input type="checkbox" class="ui-checkbox" data-col-name="' + esc(h) + '"' + (!hiddenColumns.has(h) ? ' checked' : '') + '>' +
+            '<input type="checkbox" class="ui-checkbox" data-col-idx="' + colIdx + '"' + (!hiddenColumns.has(colIdx) ? ' checked' : '') + '>' +
             '<span>' + esc(h) + '</span>' +
           '</label>';
         }).join('');
     }
 
     $('columnToggles').addEventListener('change', e => {
-      const cb = e.target.closest('input.ui-checkbox[data-col-name]');
+      const cb = e.target.closest('input.ui-checkbox[data-col-idx]');
       if (!cb || !tableRows.length) return;
-      const colName = cb.dataset.colName;
-      if (!cb.checked) hiddenColumns.add(colName);
-      else hiddenColumns.delete(colName);
+      const colIdx = Number(cb.dataset.colIdx);
+      if (!cb.checked) hiddenColumns.add(colIdx);
+      else hiddenColumns.delete(colIdx);
       drawTable();
     });
 
@@ -1630,7 +1919,7 @@
       const button = $('refresh');
       button.disabled = true;
       showLoader();
-      $('date').textContent = 'Memuat data terbaru...';
+      $('date').textContent = tStr().loadingLatest;
       try {
         const [response, freshRelations] = await Promise.all([
           fetch(API_URL, { cache: 'no-store', redirect: 'follow' }),
@@ -1649,16 +1938,16 @@
           throw new Error('Format data tidak valid');
         }
         relationRows = freshRelations;
-        const p = provinceSelect.value, d = districtSelect.value, m = metricSelect.value;
+        const p = provinceSelect.value, d = districtSelect.value, mIdx = metricSelect.selectedIndex;
         setup(data, false);
         if (provinceSelect.hasValue(p)) provinceSelect.value = p;
         districts();
         if (districtSelect.hasValue(d)) districtSelect.value = d;
-        if (metricSelect.hasValue(m)) metricSelect.value = m;
+        if (mIdx >= 0) metricSelect.selectedIndex = mIdx;
         lastExtent = '';
         await render(true);
       } catch (e) {
-        $('date').textContent = 'Gagal memuat: ' + e.message + (db ? ' (menampilkan data terakhir)' : '');
+        $('date').textContent = tStr().loadError(e.message, Boolean(db));
         console.error(e);
       } finally {
         button.disabled = false;
@@ -1671,25 +1960,26 @@
       const headers = tableRows[0];
       const visibleIndices = headers
         .map((h, i) => ({ h, i }))
-        .filter(({ h, i }) => i < 2 || !hiddenColumns.has(h))
+        .filter(({ i }) => i < 2 || !hiddenColumns.has(i))
         .map(({ i }) => i);
 
       if (!visibleIndices.length) return;
 
-      let col = headers.indexOf(sortLabel);
-      if (col < 0 || (col >= 2 && hiddenColumns.has(headers[col]))) {
+      let col = sortColIdx;
+      if (col < 0 || col >= headers.length || (col >= 2 && hiddenColumns.has(col))) {
         col = visibleIndices[0];
-        sortLabel = headers[col];
+        sortColIdx = col;
         sortDir = col < 2 ? 1 : -1;
       }
 
-      const q = $('search').value.trim().toLocaleLowerCase('id');
-      const rows = tableRows.slice(1).filter(r => r.slice(0, 2).some(x => String(x).toLocaleLowerCase('id').includes(q)));
+      const locale = currentLang === 'en' ? 'en' : 'id';
+      const q = $('search').value.trim().toLocaleLowerCase(locale);
+      const rows = tableRows.slice(1).filter(r => r.slice(0, 2).some(x => String(x).toLocaleLowerCase(locale).includes(q)));
       rows.sort((a, b) => {
         const x = a[col], y = b[col];
         if (x == null) return y == null ? 0 : 1;
         if (y == null) return -1;
-        return sortDir * (col < 2 ? String(x).localeCompare(String(y), 'id', { numeric: true }) : x - y);
+        return sortDir * (col < 2 ? String(x).localeCompare(String(y), locale, { numeric: true }) : x - y);
       });
 
       exportRows = [
@@ -1697,7 +1987,7 @@
         ...rows.map(r => visibleIndices.map(i => r[i]))
       ];
 
-      $('tablecount').textContent = rows.length + ' wilayah ditampilkan';
+      $('tablecount').textContent = tStr().tableCount(rows.length);
       $('table').innerHTML =
         '<table><thead><tr>' +
         visibleIndices.map(i => {
@@ -1716,20 +2006,37 @@
     $('table').addEventListener('click', e => {
       const b = e.target.closest('button[data-col]');
       if (!b) return;
-      const label = tableRows[0][Number(b.dataset.col)];
-      if (sortLabel === label) sortDir *= -1;
-      else { sortLabel = label; sortDir = Number(b.dataset.col) < 2 ? 1 : -1; }
+      const clickedCol = Number(b.dataset.col);
+      if (sortColIdx === clickedCol) sortDir *= -1;
+      else { sortColIdx = clickedCol; sortDir = clickedCol < 2 ? 1 : -1; }
       drawTable();
     });
     $('search').addEventListener('input', drawTable);
     $('refresh').onclick = load;
+
+    $('langToggle').onclick = () => {
+      currentLang = currentLang === 'id' ? 'en' : 'id';
+      localStorage.setItem('tb_ckg_lang', currentLang);
+      applyStaticTranslations();
+      populateGroupOptions();
+      if (db) {
+        const curProv = provinceSelect.value;
+        const curDist = districtSelect.value;
+        buildProvinceOptions(db.data.map(x => x.p));
+        if (provinceSelect.hasValue(curProv)) provinceSelect.value = curProv;
+        districts();
+        if (districtSelect.hasValue(curDist)) districtSelect.value = curDist;
+        metrics(true);
+        render(false);
+      }
+    };
 
     $('download').onclick = async () => {
       if (!exportRows.length) return;
       const btn = $('download');
       const origLabel = btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Menyiapkan...';
+      btn.textContent = tStr().preparingDownload;
 
       try {
         if (!window.ExcelJS) throw new Error('Library ExcelJS gagal dimuat.');
@@ -1742,7 +2049,7 @@
           : String.fromCharCode(64 + Math.floor((colCount - 1) / 26)) + String.fromCharCode(65 + ((colCount - 1) % 26));
 
         const wb = new ExcelJS.Workbook();
-        wb.creator = 'Dashboard Tracing TB CKG';
+        wb.creator = tStr().headerTitle;
         wb.created = new Date();
         const ws = wb.addWorksheet('Data Tracing TB', {
           views: [{ showGridLines: true, state: 'frozen', ySplit: 5 }]
@@ -1750,28 +2057,28 @@
 
         ws.mergeCells(`A1:${lastColLetter}1`);
         const titleCell = ws.getCell('A1');
-        titleCell.value = 'Dashboard Tracing TB Terintegrasi CKG';
+        titleCell.value = tStr().headerTitle;
         titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FF00585B' } };
         titleCell.alignment = { vertical: 'middle', horizontal: 'left' };
         ws.getRow(1).height = 24;
 
-        const provLabel = provinceSelect.value || 'NASIONAL';
-        const distLabel = districtSelect.value || 'Semua kabupaten/kota';
+        const provLabel = provinceSelect.value || tStr().nationalBadge;
+        const distLabel = districtSelect.value || tStr().allDistrictsOption;
         const popLabel = groupSelect.selectedLabel;
         ws.mergeCells(`A2:${lastColLetter}2`);
         const filterCell = ws.getCell('A2');
-        filterCell.value = `Filter: Provinsi = ${provLabel} | Kab/Kota = ${distLabel} | Populasi = ${popLabel}`;
+        filterCell.value = `Filter: ${tStr().provinceLabel} = ${provLabel} | ${tStr().districtLabel} = ${distLabel} | ${tStr().groupLabel} = ${popLabel}`;
         filterCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF4A6366' } };
         filterCell.alignment = { vertical: 'middle', horizontal: 'left' };
         ws.getRow(2).height = 18;
 
-        const nowStr = new Intl.DateTimeFormat('id-ID', {
+        const nowStr = new Intl.DateTimeFormat(currentLang === 'en' ? 'en-US' : 'id-ID', {
           day: '2-digit', month: '2-digit', year: 'numeric',
           hour: '2-digit', minute: '2-digit', second: '2-digit'
         }).format(new Date()).replace(/\./g, ':');
         ws.mergeCells(`A3:${lastColLetter}3`);
         const dateCell = ws.getCell('A3');
-        dateCell.value = `Tanggal Sumber Data: ${(db && db.date) || '-'} | Diunduh pada: ${nowStr}`;
+        dateCell.value = `${currentLang === 'en' ? 'Source Date' : 'Tanggal Sumber Data'}: ${(db && db.date) || '-'} | ${currentLang === 'en' ? 'Downloaded at' : 'Diunduh pada'}: ${nowStr}`;
         dateCell.font = { name: 'Calibri', size: 10, color: { argb: 'FF4A6366' } };
         dateCell.alignment = { vertical: 'middle', horizontal: 'left' };
         ws.getRow(3).height = 18;
@@ -1845,7 +2152,7 @@
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       } catch (err) {
-        alert('Gagal mengunduh file Excel: ' + err.message);
+        alert(tStr().excelError(err.message));
         console.error(err);
       } finally {
         btn.disabled = false;
@@ -1926,6 +2233,7 @@
 
     async function drawMap(force = false) {
       if (!db) return;
+      const tr = tStr();
       const run = ++mapRun;
       const selectedProv = provinceSelect.value;
       const isNational = !selectedProv;
@@ -1933,7 +2241,7 @@
       updateMapBadge();
 
       if (!window.L) {
-        $('mapNote').textContent = 'Leaflet tidak tersedia. Periksa koneksi internet.';
+        $('mapNote').textContent = tr.leafletUnavailable;
         return;
       }
       if (!leafletMap) {
@@ -1966,7 +2274,7 @@
         }
       }
 
-      $('mapNote').textContent = 'Memuat batas wilayah...';
+      $('mapNote').textContent = tr.loadingBoundaries;
 
       try {
         relationRows = await loadRelationTable(false);
@@ -2197,21 +2505,22 @@
         }
 
         const missing = [...vals.keys()].filter(n => !matched.has(n));
-        $('mapLegend').innerHTML = '<span>0</span><i></i><span>' + esc(fmt(max)) + '</span><span>- Abu-abu: data tidak tersedia / nama tidak cocok</span>';
+        $('mapLegend').innerHTML = '<span>0</span><i></i><span>' + esc(fmt(max)) + '</span><span>' + esc(tr.mapLegendSuffix) + '</span>';
         $('mapNote').textContent =
-          (isNational ? 'Klik provinsi pada peta untuk melihat angka ringkasan. ' : 'Klik kabupaten/kota pada peta untuk melihat angka ringkasan. ') +
-          matched.size + ' dari ' + vals.size + ' wilayah data cocok dengan batas peta.' +
-          (missing.length ? ' Belum cocok: ' + missing.join(', ') + '.' : '');
+          (isNational ? tr.mapNoteClickProv : tr.mapNoteClickDist) +
+          tr.mapMatchedText(matched.size, vals.size) +
+          (missing.length ? tr.mapUnmatchedPrefix + missing.join(', ') + '.' : '');
       } catch (e) {
         if (run !== mapRun) return;
         if (layer) { layer.remove(); layer = null; }
         lastExtent = '';
         currentFitBounds = null;
         $('mapLegend').textContent = '';
-        $('mapNote').textContent = 'Peta tidak tersedia: ' + e.message + '. Gunakan tabel rincian wilayah.';
+        $('mapNote').textContent = tr.mapUnavailable(e.message);
       }
     }
 
+    applyStaticTranslations();
     load();
   </script>
 </body>
