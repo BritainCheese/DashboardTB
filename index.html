@@ -479,18 +479,32 @@
     }
     button:active:not(:disabled) { transform: translateY(0); }
     button:disabled { opacity: 0.55; cursor: wait; }
-    #download {
-      background: var(--btn-sec-bg);
-      color: var(--heading);
-      border: 1px solid var(--btn-sec-border);
-      margin-top: 14px;
-    }
-    #download:hover:not(:disabled) { background: var(--btn-sec-hover); box-shadow: none; }
+    #download,
     #refresh {
+      height: 36px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+    }
+    #download {
+      background: #c5e5df;
+      color: #004649;
+      border: 1px solid #8fc4ba;
+      margin-top: 14px;
+    }
+    #download:hover:not(:disabled) {
+      background: #b2dbd3;
+      box-shadow: none;
+    }
+    html.dark #download {
+      background: #0d2629;
+      color: #6fe9d6;
+      border-color: #215156;
+    }
+    html.dark #download:hover:not(:disabled) {
+      background: #133438;
+      box-shadow: none;
     }
     #refresh .refresh-svg {
       width: 17px;
@@ -869,6 +883,11 @@
       white-space: normal;
       line-height: 1.25;
       min-width: 135px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    tbody tr:hover td.col-text {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
     }
     th {
       position: sticky;
@@ -883,7 +902,7 @@
     th.col-text { min-width: 138px; text-align: center; }
     tbody tr:nth-child(even) { background: var(--table-stripe); }
     tbody tr:hover { background: var(--table-hover); }
-    .sort {
+    button.sort {
       margin: 0;
       width: 100%;
       background: transparent;
@@ -902,11 +921,29 @@
       word-break: break-word;
       box-shadow: none;
       transform: none;
+      transition: color 0.15s ease;
     }
-    .sort:hover { background: var(--table-head-hover); filter: none; transform: none; box-shadow: none; }
-    .sort span { color: var(--muted); white-space: nowrap; flex-shrink: 0; font-size: 10px; }
-    th[aria-sort=ascending] .sort span,
-    th[aria-sort=descending] .sort span { color: var(--heading); }
+    button.sort:hover:not(:disabled) {
+      background: transparent;
+      color: #007d81;
+      filter: none;
+      transform: none;
+      box-shadow: none;
+    }
+    html.dark button.sort:hover:not(:disabled) {
+      color: #ffffff;
+    }
+    button.sort span {
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 10px;
+      transition: color 0.15s ease;
+    }
+    button.sort:hover:not(:disabled) span { color: #6e898c; }
+    html.dark button.sort:hover:not(:disabled) span { color: #b5d3d0; }
+    th[aria-sort=ascending] button.sort span,
+    th[aria-sort=descending] button.sort span { color: var(--heading); }
     th[aria-sort=ascending], th[aria-sort=descending] { background: var(--table-head-active); }
 
     footer {
