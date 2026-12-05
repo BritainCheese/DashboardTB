@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="id" class="is-loading">
 <head>
   <meta charset="utf-8">
@@ -14,108 +14,196 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     :root {
-      --deep: #007377;
-      --deep-dark: #00585b;
-      --teal: #16AF98;
-      --green: #43B178;
-      --cyan: #06B3BC;
-      --orange: #E4872D;
-      --heading: #007377;
-      --value: #00585b;
-      --ink: #14363a;
-      --muted: #587275;
-      --line: #d6e6e4;
+      --brand-teal: #007376;
+      --brand-teal-hover: #005d60;
+      --brand-mint: #16AF97;
+      --brand-emerald: #43B178;
+      --brand-cyan: #06B3BC;
+      --brand-amber: #E4872D;
+
+
+      --primary: #007376;
+      --primary-hover: #005d60;
+      --primary-text: #007376;
+      --primary-light: rgba(0, 115, 118, 0.08);
+      --primary-light-hover: rgba(0, 115, 118, 0.14);
+      --primary-border: rgba(0, 115, 118, 0.24);
+      --focus-ring: rgba(0, 115, 118, 0.18);
+
+
+      --emerald-bg: rgba(67, 177, 120, 0.12);
+      --emerald-border: rgba(67, 177, 120, 0.30);
+      --emerald-text: #1f7a4c;
+
+
+      --amber-bg: #fffbeb;
+      --amber-header: #fef3c7;
+      --amber-hover: #fef3c7;
+      --amber-border: #fcd34d;
+      --amber-text: #b45309;
+
+
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+
+
+      --bg: #f7fafb;
       --surface: #ffffff;
-      --bg: #eef5f4;
-      --soft: #f4faf9;
-      --input-border: #c3d8d6;
-      --disabled-bg: #eef3f2;
-      --menu-bg: #ffffff;
-      --menu-border: #bcd4d2;
-      --menu-hover: #e3f4f1;
-      --menu-selected: #d5efea;
-      --menu-divider: #e7f1ef;
-      --btn-sec-bg: #e4f4f1;
-      --btn-sec-border: #c3e2dc;
-      --btn-sec-hover: #d6ede8;
-      --bar-track: #e5f0ee;
-      --map-bg: #ffffff;
-      --map-border: #d6e6e4;
-      --map-empty: #e2e8e7;
-      --map-low: #cbeee7;
-      --table-head: #e3f2ef;
-      --table-head-hover: #d4ece7;
-      --table-head-active: #c9ebe4;
-      --table-row-border: #e6efef;
-      --table-stripe: #f7fbfa;
-      --table-hover: #dff2ee;
-      --kpi-1-grad: linear-gradient(135deg, #ffffff 62%, #eaf8f6 100%);
-      --kpi-7-val: #c56812;
-      --shadow-sm: 0 2px 8px rgba(0, 115, 119, 0.05);
-      --shadow-md: 0 8px 24px rgba(0, 115, 119, 0.08);
-      --overlay-bg: rgba(238, 245, 244, 0.76);
-      --loader-track: #cbeee7;
-      --loader-accent: #007377;
+      --surface-subtle: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --surface-zebra: #fafcfd;
+      --header-glass: rgba(255, 255, 255, 0.95);
+      --table-header-bg: #f8fafc;
+      --table-group-bg: #eef7f7;
+      --table-total-group-bg: #eef9f2;
+      --table-total-col-bg: #f8fafc;
+      --table-footer-bg: #e2e8f0;
+      --input-bg: #ffffff;
+
+
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-faint: #cbd5e1;
+
+
+      --border: rgba(226, 232, 240, 0.92);
+      --border-strong: #cbd5e1;
+      --sticky-divider: #cbd5e1;
+
+
+      --map-bg: #f8fafc;
+      --map-border: #cbd5e1;
+      --map-empty: #e2e8f0;
+      --map-low: #cceae8;
+
+
+      --overlay-bg: rgba(247, 250, 251, 0.78);
+      --loader-track: #e2e8f0;
+      --loader-accent: #007376;
+
+
+      --checkbox-diameter: 18px;
+      --checkbox-border-radius: 5px;
+      --radius-sm: 8px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+
+
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
+
     html.dark {
-      --heading: #3ad3bc;
-      --value: #e6f6f4;
-      --ink: #dff1ef;
-      --muted: #8fb3b0;
-      --line: #213d40;
-      --surface: #122426;
-      --bg: #0b1719;
-      --soft: #172e31;
-      --input-border: #2a4c50;
-      --disabled-bg: #102022;
-      --menu-bg: #152b2e;
-      --menu-border: #2d5155;
-      --menu-hover: #1f3d41;
-      --menu-selected: #244a4f;
-      --menu-divider: #213d40;
-      --btn-sec-bg: #183437;
-      --btn-sec-border: #285256;
-      --btn-sec-hover: #1f4246;
-      --bar-track: #1b3639;
-      --map-bg: #000000;
-      --map-border: #1e373a;
-      --map-empty: #243b3e;
-      --map-low: #275856;
-      --table-head: #183336;
-      --table-head-hover: #204246;
-      --table-head-active: #264f54;
-      --table-row-border: #1c3538;
-      --table-stripe: #152a2d;
-      --table-hover: #1d3c40;
-      --kpi-1-grad: linear-gradient(135deg, #122426 58%, #153437 100%);
-      --kpi-7-val: #f6a654;
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
-      --overlay-bg: rgba(11, 23, 25, 0.80);
-      --loader-track: #1b3639;
-      --loader-accent: #16AF98;
+      --primary: #007376;
+      --primary-hover: #06B3BC;
+      --primary-text: #06B3BC;
+      --primary-light: rgba(6, 179, 188, 0.12);
+      --primary-light-hover: rgba(6, 179, 188, 0.20);
+      --primary-border: rgba(6, 179, 188, 0.30);
+      --focus-ring: rgba(6, 179, 188, 0.24);
+
+
+      --emerald-bg: rgba(67, 177, 120, 0.14);
+      --emerald-border: rgba(67, 177, 120, 0.32);
+      --emerald-text: #43B178;
+
+
+      --amber-bg: rgba(228, 135, 45, 0.08);
+      --amber-header: rgba(228, 135, 45, 0.16);
+      --amber-hover: rgba(228, 135, 45, 0.15);
+      --amber-border: rgba(228, 135, 45, 0.35);
+      --amber-text: #fbbf24;
+
+
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.32);
+      --danger-text: #fca5a5;
+
+
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-subtle: #1e293b;
+      --surface-hover: #1e293b;
+      --surface-zebra: #131c31;
+      --header-glass: rgba(15, 23, 42, 0.95);
+      --table-header-bg: #1e293b;
+      --table-group-bg: #0f2b2e;
+      --table-total-group-bg: #112a22;
+      --table-total-col-bg: #162033;
+      --table-footer-bg: #1e293b;
+      --input-bg: #0f172a;
+
+
+      --text-main: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-faint: #475569;
+
+
+      --border: #1e293b;
+      --border-strong: #334155;
+      --sticky-divider: #334155;
+
+
+      --map-bg: #091122;
+      --map-border: #334155;
+      --map-empty: #1e293b;
+      --map-low: #134e4a;
+
+
+      --overlay-bg: rgba(2, 6, 23, 0.80);
+      --loader-track: #1e293b;
+      --loader-accent: #06B3BC;
       color-scheme: dark;
     }
 
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+
+    html {
+      scrollbar-gutter: stable;
+    }
+
 
     body {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
       margin: 0;
+      padding: 0;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      background: var(--bg);
-      color: var(--ink);
-      font: 14px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    html { scrollbar-gutter: stable; }
-    html.is-loading, html.is-loading body { overflow: hidden; overscroll-behavior: none; }
-    .loading-overlay { touch-action: none; overscroll-behavior: none; }
-    /* Full-Screen Kemenkes Blur Loading Overlay */
+
+    html.is-loading,
+    html.is-loading body {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+
+    /* ==========================================================================
+       Full-Screen Loading Overlay
+       ========================================================================== */
     .loading-overlay {
       position: fixed;
       inset: 0;
@@ -124,567 +212,1006 @@
       align-items: center;
       justify-content: center;
       background: var(--overlay-bg);
-      -webkit-backdrop-filter: blur(12px) saturate(135%);
-      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(10px) saturate(135%);
+      backdrop-filter: blur(10px) saturate(135%);
+      touch-action: none;
+      overscroll-behavior: none;
       opacity: 1;
       visibility: visible;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
+
+
     .loading-overlay.is-hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
 
-    /* Kemenkes Ring Spinner Loader */
-    .loader {
-      --color-1: var(--loader-track);
-      --color-2: var(--loader-accent);
-      --size: 1px;
 
-      width: calc(48 * var(--size));
-      height: calc(48 * var(--size));
-      border: calc(5 * var(--size)) solid var(--color-1);
-      border-bottom-color: var(--color-2);
+    .loader {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--loader-track);
+      border-bottom-color: var(--loader-accent);
       border-radius: 50%;
       display: inline-block;
-      box-sizing: border-box;
-      animation: rotation 1s linear infinite;
+      animation: rotation 0.9s linear infinite;
     }
+
 
     @keyframes rotation {
-      0% {
-        transform: rotate(0deg);
-      }
-      100% {
-        transform: rotate(360deg);
-      }
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
 
-    header {
-      background: linear-gradient(120deg, var(--deep-dark) 0%, var(--deep) 52%, #009294 100%);
-      color: white;
-      padding: 12px clamp(16px, 2.5vw, 36px);
-      border-bottom: 3px solid var(--teal);
-      box-shadow: 0 3px 14px rgba(0, 88, 91, 0.14);
-      position: relative;
-      overflow: hidden;
+
+    /* ==========================================================================
+       Sticky Top Header Shell (mongrc Navigation Pattern + Hamburger Drawer)
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 2px solid var(--brand-teal);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    html.dark header {
-      background: linear-gradient(120deg, #07292b 0%, #0b474a 52%, #0d6265 100%);
+
+
+    html.dark .site-header {
+      border-top-color: var(--brand-cyan);
     }
-    header::after {
-      content: "";
-      position: absolute;
-      right: -60px;
-      top: -90px;
-      width: 240px;
-      height: 240px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(22, 175, 152, 0.24) 0%, transparent 70%);
-      pointer-events: none;
-    }
+
+
     .header-inner {
-      max-width: 1756px;
-      margin: auto;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 20px;
-    }
-    .brand {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
+    }
+
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
       min-width: 0;
     }
+
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      min-width: 0;
+    }
+
+
     .brand-logo {
-      width: 52px;
-      height: 52px;
+      width: 34px;
+      height: 34px;
       object-fit: contain;
       flex-shrink: 0;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 5px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: transform 0.15s ease;
     }
-    .header-actions {
+
+
+    .brand-lockup:hover .brand-logo {
+      transform: scale(1.04);
+    }
+
+
+    .brand-text {
       display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 12px;
-      z-index: 1;
+      flex-direction: column;
+      min-width: 0;
     }
-    h1 {
-      margin: 0 0 2px;
-      font-size: clamp(17px, 1.85vw, 22px);
+
+
+    .brand-title {
+      margin: 0;
+      font-size: 17.5px;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    h2 {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0 0 12px;
-      letter-spacing: -0.015em;
-      color: var(--heading);
+
+
+    .brand-accent {
+      color: var(--brand-teal);
     }
-    small { color: var(--muted); }
-    header small {
-      color: #dff4f3;
-      font-size: 12px;
-      font-weight: 500;
+
+
+    html.dark .brand-accent {
+      color: var(--brand-cyan);
+    }
+
+
+    .brand-subtitle {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-    }
-    header small::before {
-      content: "";
-      display: inline-block;
-      width: 6px;
-      min-width: 6px;
-      height: 6px;
-      min-height: 6px;
-      flex: 0 0 6px;
-      border-radius: 50%;
-      background: #5ef2c9;
-      box-shadow: 0 0 0 3px rgba(94, 242, 201, 0.22);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      line-height: 1.25;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Sun/Moon Theme Switch */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 60px;
-      height: 34px;
-      margin: 0;
+
+    .brand-subtitle::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-emerald);
+      box-shadow: 0 0 0 3px var(--emerald-bg);
       flex-shrink: 0;
     }
-    .switch #input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: #2196f3;
-      transition: 0.4s;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .sun-moon {
-      position: absolute;
-      content: "";
-      height: 26px;
-      width: 26px;
-      left: 4px;
-      bottom: 4px;
-      background-color: yellow;
-      transition: 0.4s;
-    }
-    #input:checked + .slider { background-color: black; }
-    #input:focus + .slider { box-shadow: 0 0 1px #2196f3; }
-    #input:checked + .slider .sun-moon {
-      transform: translateX(26px);
-      background-color: white;
-      animation: rotate-center 0.6s ease-in-out both;
-    }
-    @keyframes rotate-center {
-      0% { transform: translateX(0) rotate(0); }
-      100% { transform: translateX(26px) rotate(360deg); }
-    }
-    .moon-dot { opacity: 0; transition: 0.4s; fill: gray; }
-    #input:checked + .slider .sun-moon .moon-dot { opacity: 1; }
-    .slider.round { border-radius: 34px; }
-    .slider.round .sun-moon { border-radius: 50%; }
-    #moon-dot-1 { left: 10px; top: 3px; position: absolute; width: 6px; height: 6px; z-index: 4; }
-    #moon-dot-2 { left: 2px; top: 10px; position: absolute; width: 10px; height: 10px; z-index: 4; }
-    #moon-dot-3 { left: 16px; top: 18px; position: absolute; width: 3px; height: 3px; z-index: 4; }
-    #light-ray-1 { left: -8px; top: -8px; position: absolute; width: 43px; height: 43px; z-index: -1; fill: white; opacity: 10%; }
-    #light-ray-2 { left: -50%; top: -50%; position: absolute; width: 55px; height: 55px; z-index: -1; fill: white; opacity: 10%; }
-    #light-ray-3 { left: -18px; top: -18px; position: absolute; width: 60px; height: 60px; z-index: -1; fill: white; opacity: 10%; }
-    .cloud-light { position: absolute; fill: #eee; animation: cloud-move 6s infinite; }
-    .cloud-dark { position: absolute; fill: #ccc; animation: cloud-move 6s infinite 1s; }
-    #cloud-1 { left: 30px; top: 15px; width: 40px; }
-    #cloud-2 { left: 44px; top: 10px; width: 20px; }
-    #cloud-3 { left: 18px; top: 24px; width: 30px; }
-    #cloud-4 { left: 36px; top: 18px; width: 40px; }
-    #cloud-5 { left: 48px; top: 14px; width: 20px; }
-    #cloud-6 { left: 22px; top: 26px; width: 30px; }
-    @keyframes cloud-move {
-      0%, 100% { transform: translateX(0px); }
-      40% { transform: translateX(4px); }
-      80% { transform: translateX(-4px); }
-    }
-    .stars { transform: translateY(-32px); opacity: 0; transition: 0.4s; }
-    .star { fill: white; position: absolute; transition: 0.4s; animation: star-twinkle 2s infinite; }
-    #input:checked + .slider .stars { transform: translateY(0); opacity: 1; }
-    #star-1 { width: 20px; top: 2px; left: 3px; animation-delay: 0.3s; }
-    #star-2 { width: 6px; top: 16px; left: 3px; }
-    #star-3 { width: 12px; top: 20px; left: 10px; animation-delay: 0.6s; }
-    #star-4 { width: 18px; top: 0px; left: 18px; animation-delay: 1.3s; }
-    @keyframes star-twinkle {
-      0%, 100% { transform: scale(1); }
-      40% { transform: scale(1.2); }
-      80% { transform: scale(0.8); }
+
+
+    /* Header Actions Cluster (Desktop) */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
-    .layout {
+
+    /* Language Toggle in Header */
+    .lang-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 6px 11px 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+
+    .lang-toggle-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .lang-flag-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: block;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
+    }
+
+
+    html.dark .lang-flag-icon {
+      box-shadow: 0 0 0 1px rgba(241, 245, 249, 0.18);
+    }
+
+
+    .lang-code-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      line-height: 1;
+    }
+
+
+    .lang-code-text .is-inactive {
+      opacity: 0.45;
+      font-weight: 500;
+    }
+
+
+    /* Segmented Sun / Moon Theme Toggle */
+    .theme-toggle-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      flex-shrink: 0;
+    }
+
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+
+    .theme-toggle-btn:hover {
+      color: var(--text-main);
+    }
+
+
+    .theme-toggle-btn.is-active {
+      background: var(--surface);
+      color: var(--primary-text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+
+    html.dark .theme-toggle-btn.is-active {
+      background: #334155;
+      color: var(--brand-cyan);
+    }
+
+
+    button.refresh-btn,
+    button.nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+
+    button.refresh-btn {
+      background: var(--brand-teal);
+      color: #ffffff;
+      border: 1px solid var(--brand-teal);
+    }
+
+
+    button.refresh-btn:hover:not(:disabled) {
+      background: var(--brand-teal-hover);
+      border-color: var(--brand-teal-hover);
+    }
+
+
+    html.dark button.refresh-btn:hover:not(:disabled) {
+      background: var(--brand-cyan);
+      border-color: var(--brand-cyan);
+      color: #020617;
+    }
+
+
+    button.refresh-btn:disabled,
+    button.nav-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+
+    button.nav-btn {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      padding: 6px 12px;
+    }
+
+
+    button.nav-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .refresh-svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+
+    button.refresh-btn:hover:not(:disabled) .refresh-svg {
+      transform: rotate(180deg);
+    }
+
+
+    button.refresh-btn:disabled .refresh-svg {
+      animation: spin 0.75s linear infinite;
+    }
+
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+
+    /* Mobile / Tablet Hamburger Toggle Button */
+    .hamburger-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+
+    .hamburger-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .hamburger-btn[aria-expanded="true"] {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .hamburger-btn .icon-close {
+      display: none;
+    }
+
+
+    .hamburger-btn[aria-expanded="true"] .icon-menu {
+      display: none;
+    }
+
+
+    .hamburger-btn[aria-expanded="true"] .icon-close {
+      display: block;
+    }
+
+
+    /* Mobile / Tablet Collapsible Header Drawer */
+    .mobile-header-drawer {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px 16px 14px;
+      box-shadow: 0 12px 28px -8px rgba(2, 6, 23, 0.16);
+    }
+
+
+    html.dark .mobile-header-drawer {
+      box-shadow: 0 16px 32px -8px rgba(2, 6, 23, 0.65);
+    }
+
+
+    .mobile-header-drawer.is-open {
+      display: block;
+    }
+
+
+    .drawer-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+
+    .drawer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+
+    .drawer-row-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+
+    .drawer-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+
+    .drawer-actions .nav-btn,
+    .drawer-actions .refresh-btn {
+      width: 100%;
+      min-height: 40px;
+      font-size: 12.5px;
+    }
+
+
+    /* ==========================================================================
+       Main Workspace Shell & Sidebar
+       ========================================================================== */
+    .page-shell {
       flex: 1 0 auto;
       width: 100%;
-      display: grid;
-      max-width: 1800px;
+      max-width: 1440px;
       margin: 0 auto;
-      grid-template-columns: 268px minmax(0, 1fr);
+      padding: 20px 24px 28px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
       gap: 16px;
-      padding: 16px 20px 8px;
+      align-items: start;
     }
 
-    aside, section, .kpi {
+
+    aside,
+    .card-panel {
       background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      box-shadow: var(--shadow-sm);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
+
 
     aside {
-      align-self: start;
       position: sticky;
-      top: 14px;
+      top: 80px;
       padding: 16px;
       z-index: 20;
-      font-size: 13px;
     }
-    aside h2 {
+
+
+    .panel-title {
       font-size: 14px;
-      padding-bottom: 9px;
-      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      margin: 0 0 12px;
+    }
+
+
+    aside .panel-title {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
       margin-bottom: 4px;
     }
+
+
     aside label {
       display: block;
-      font-weight: 700;
-      font-size: 10px;
+      font-weight: 600;
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
       margin: 12px 0 5px;
     }
-    aside .combo-input,
-    aside .combo-option,
-    aside button {
-      font-size: 12px;
-    }
-    aside .combo-empty,
-    aside p small {
-      font-size: 11px;
+
+
+    .sidebar-footnote {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
     }
 
-    input:not(#input):not(.ui-checkbox), button {
+
+    /* Searchable Combobox & Text Inputs (mongrc Input Geometry) */
+    .combo {
+      position: relative;
       width: 100%;
-      padding: 8px 11px;
-      border-radius: 9px;
-      font: inherit;
+    }
+
+
+    .combo-control {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+
+    .combo-input,
+    .search-input {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-family: inherit;
+      font-weight: 500;
+      color: var(--text-main);
+      background: var(--input-bg);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
       min-width: 0;
     }
-    input:not(#input):not(.ui-checkbox) {
-      background: var(--soft);
-      border: 1px solid var(--input-border);
-      color: var(--ink);
-      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-    }
-    input:not(#input):not(.ui-checkbox):hover:not(:disabled) {
-      border-color: var(--teal);
-      background: var(--surface);
-    }
-    input:not(#input):not(.ui-checkbox):focus, button:focus-visible {
-      outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(6, 179, 188, 0.18);
-    }
-    input:not(#input):not(.ui-checkbox):disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      background: var(--disabled-bg);
-    }
 
-    /* Searchable Combobox */
-    .combo { position: relative; width: 100%; }
-    .combo-control { position: relative; display: flex; align-items: center; }
+
     .combo-input {
-      padding-right: 32px;
-      font-size: 13px;
+      padding-right: 30px;
       font-weight: 600;
       text-overflow: ellipsis;
     }
-    .combo-input.is-national { color: var(--green); font-weight: 700; }
-    #provinceCombo .combo-option.is-all { color: var(--green); }
+
+
+    .combo-input.is-national {
+      color: var(--emerald-text);
+      font-weight: 700;
+    }
+
+
+    #provinceCombo .combo-option.is-all {
+      color: var(--emerald-text);
+    }
+
+
+    .combo-input:hover:not(:disabled),
+    .search-input:hover:not(:disabled) {
+      border-color: var(--primary-border);
+    }
+
+
+    .combo-input:focus,
+    .search-input:focus {
+      border-color: var(--primary-text);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+
+    .combo-input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: var(--surface-subtle);
+    }
+
+
     .combo-chevron {
       position: absolute;
-      right: 10px;
+      right: 9px;
       width: 16px;
       height: 16px;
       pointer-events: none;
-      color: var(--muted);
-      transition: transform 0.2s ease;
+      color: var(--text-muted);
+      transition: transform 0.18s ease, color 0.15s ease;
     }
-    .combo.open .combo-chevron { transform: rotate(180deg); color: var(--heading); }
+
+
+    .combo.open .combo-chevron {
+      transform: rotate(180deg);
+      color: var(--primary-text);
+    }
+
+
     .combo-menu {
       position: absolute;
       left: 0;
       right: 0;
       top: calc(100% + 4px);
-      max-height: 230px;
+      max-height: 240px;
       overflow-y: auto;
-      background: var(--menu-bg);
-      border: 1px solid var(--menu-border);
-      border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(10, 56, 60, 0.22);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 28px -6px rgba(2, 6, 23, 0.22);
       z-index: 100;
       padding: 4px;
       display: none;
     }
-    .combo.open .combo-menu { display: block; }
+
+
+    html.dark .combo-menu {
+      box-shadow: 0 14px 32px -6px rgba(2, 6, 23, 0.72);
+    }
+
+
+    .combo.open .combo-menu {
+      display: block;
+    }
+
+
     .combo-option {
       padding: 7px 10px;
-      border-radius: 7px;
-      font-size: 13px;
+      border-radius: 6px;
+      font-size: 12.5px;
       cursor: pointer;
-      color: var(--ink);
-      transition: background 0.12s ease;
+      color: var(--text-secondary);
+      transition: background-color 0.12s ease, color 0.12s ease;
     }
-    .combo-option:hover, .combo-option.active { background: var(--menu-hover); color: var(--value); }
-    .combo-option.selected { background: var(--menu-selected); color: var(--value); font-weight: 700; }
+
+
+    .combo-option:hover,
+    .combo-option.active {
+      background: var(--surface-hover);
+      color: var(--text-main);
+    }
+
+
+    .combo-option.selected {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 700;
+    }
+
+
     .combo-option.is-all {
       font-weight: 700;
-      color: var(--heading);
-      border-bottom: 1px solid var(--menu-divider);
-      margin-bottom: 2px;
-    }
-    .combo-empty { padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }
-
-    button {
-      cursor: pointer;
-      background: linear-gradient(135deg, var(--deep), #00898b);
-      color: white;
-      border: 0;
-      font-weight: 700;
-      font-size: 13px;
-      margin-top: 9px;
-      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
-    }
-    button:hover:not(:disabled) {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 115, 119, 0.24);
-    }
-    button:active:not(:disabled) { transform: translateY(0); }
-    button:disabled { opacity: 0.55; cursor: wait; }
-    #download,
-    #refresh {
-      height: 36px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    #download {
-      background: #c5e5df;
-      color: #004649;
-      border: 1px solid #8fc4ba;
-      margin-top: 14px;
-    }
-    #download:hover:not(:disabled) {
-      background: #b2dbd3;
-      box-shadow: none;
-    }
-    html.dark #download {
-      background: #0d2629;
-      color: #6fe9d6;
-      border-color: #215156;
-    }
-    html.dark #download:hover:not(:disabled) {
-      background: #133438;
-      box-shadow: none;
-    }
-    #refresh .refresh-svg {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #refresh:hover:not(:disabled) .refresh-svg {
-      transform: rotate(180deg);
-    }
-    #refresh:disabled .refresh-svg {
-      animation: refresh-spin 0.75s linear infinite;
-    }
-    @keyframes refresh-spin {
-      to { transform: rotate(360deg); }
+      color: var(--primary-text);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3px;
+      padding-bottom: 8px;
     }
 
-    main { min-width: 0; }
+
+    .combo-empty {
+      padding: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+
+    /* ==========================================================================
+       Main Analytical Content
+       ========================================================================== */
+    main {
+      min-width: 0;
+    }
+
 
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.62fr) minmax(270px, 1fr);
+      grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
       gap: 16px;
       margin-bottom: 16px;
       align-items: stretch;
     }
-    .hero-grid > section {
+
+
+    .hero-grid > .card-panel {
       margin-bottom: 0;
       display: flex;
       flex-direction: column;
-      padding: 15px 16px;
+      padding: 16px 18px;
     }
 
+
+    /* KPI Cards (mongrc Single-Elevation Aesthetic) */
     .cards {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: auto repeat(3, minmax(0, 1fr));
-      gap: 9px;
+      gap: 10px;
     }
-    .kpi {
-      padding: 10px 12px;
-      border-top: 3px solid var(--deep);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.25s ease;
+
+
+    .kpi-card {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brand-teal);
+      border-radius: var(--radius-lg);
+      padding: 11px 14px;
+      min-height: 78px;
+      min-width: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
-    .kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-    .kpi:nth-child(1) {
+
+
+    html.dark .kpi-card {
+      border-left-color: var(--brand-cyan);
+    }
+
+
+    .kpi-card:hover {
+      border-color: var(--primary-border);
+    }
+
+
+    .kpi-card.highlight {
       grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding: 15px 16px;
-      min-height: 92px;
-      background: var(--kpi-1-grad);
+      padding: 15px 18px;
+      min-height: 88px;
+      border-left-width: 4px;
+      border-color: var(--primary-border);
+      background: linear-gradient(135deg, var(--primary-light) 0%, var(--surface) 65%);
     }
-    .kpi:nth-child(2), .kpi:nth-child(4) { border-top-color: var(--cyan); }
-    .kpi:nth-child(3) { border-top-color: var(--teal); }
-    .kpi:nth-child(5), .kpi:nth-child(6) { border-top-color: var(--green); }
-    .kpi:nth-child(7) { border-top-color: var(--orange); }
-    .kpi small {
+
+
+    .kpi-card:nth-child(2),
+    .kpi-card:nth-child(4) {
+      border-left-color: var(--brand-cyan);
+    }
+
+
+    .kpi-card:nth-child(3) {
+      border-left-color: var(--brand-mint);
+    }
+
+
+    .kpi-card:nth-child(5),
+    .kpi-card:nth-child(6) {
+      border-left-color: var(--brand-emerald);
+    }
+
+
+    .kpi-card:nth-child(7) {
+      border-left-color: var(--brand-amber);
+    }
+
+
+    .kpi-label {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      color: var(--muted);
-      line-height: 1.28;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      line-height: 1.3;
     }
-    .kpi:nth-child(1) small { font-size: 14px; font-weight: 700; color: var(--ink); }
-    .kpi b {
+
+
+    .kpi-card.highlight .kpi-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+
+    .kpi-value {
       display: block;
       width: 100%;
-      margin-top: 4px;
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(17px, 1.45vw, 22px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--heading);
+      margin-top: 6px;
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
+      font-size: clamp(17px, 1.35vw, 21px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
       text-align: right;
       line-height: 1.15;
     }
-    .kpi:nth-child(1) b { width: auto; margin-top: 0; font-size: clamp(22px, 2.15vw, 30px); }
-    .kpi:nth-child(7) b { color: var(--kpi-7-val); }
 
+
+    .kpi-card.highlight .kpi-value {
+      width: auto;
+      margin-top: 0;
+      font-size: clamp(22px, 2vw, 28px);
+      font-weight: 800;
+      color: var(--primary-text);
+    }
+
+
+    .kpi-card:nth-child(7) .kpi-value {
+      color: var(--amber-text);
+    }
+
+
+    /* Secondary Panels (Ranking & Target) */
     .panels {
       display: grid;
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
       gap: 16px;
     }
-    section { padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+
+
+    .card-panel {
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
 
     .bar {
-      height: 9px;
-      background: var(--bar-track);
+      height: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
       border-radius: 99px;
       overflow: hidden;
       margin: 5px 0 12px;
     }
+
+
     .bar i {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, var(--cyan), var(--teal), var(--deep));
+      background: linear-gradient(90deg, var(--brand-cyan), var(--brand-mint), var(--brand-teal));
       border-radius: 99px;
       transition: width 0.35s ease;
     }
-    #target .bar i { background: linear-gradient(90deg, #f3a556, var(--orange)); }
+
+
+    #target .bar i {
+      background: linear-gradient(90deg, #fbbf24, var(--brand-amber));
+    }
+
+
     .line {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
     }
-    .line b { font-variant-numeric: tabular-nums; color: var(--value); }
 
+
+    .line b {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+
+    /* Map Container */
     .map-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .map-head h2 { margin: 0; }
-    .map-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+
+    .map-head .panel-title {
+      margin: 0;
+    }
+
+
+    .map-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+
     .map-badge {
+      font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 99px;
-      background: var(--btn-sec-bg);
-      color: var(--heading);
-      border: 1px solid var(--btn-sec-border);
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border: 1px solid var(--primary-border);
     }
+
+
     .map-reset-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      width: auto;
-      margin: 0;
-      padding: 3px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      border-radius: 99px;
-      background: var(--btn-sec-bg);
-      color: var(--heading);
-      border: 1px solid var(--btn-sec-border);
-      box-shadow: none;
+      gap: 5px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .map-reset-btn:hover:not(:disabled) {
-      background: var(--btn-sec-hover);
-      filter: none;
-      transform: none;
-      box-shadow: none;
-    }
-    .map-reset-btn:disabled { opacity: 0.45; cursor: default; }
-    .map-reset-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
 
-    #map, #map.leaflet-container {
+
+    .map-reset-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .map-reset-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+
+    .map-reset-btn svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+
+    #map,
+    #map.leaflet-container {
       flex: 1 1 auto;
       width: 100%;
       height: 290px;
       min-height: 290px;
       background: var(--map-bg);
       z-index: 0;
-      border-radius: 10px;
-      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--muted);
+      color: var(--text-muted);
       cursor: default;
       touch-action: pan-y;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    #map.leaflet-grab, #map.leaflet-dragging .leaflet-grab { cursor: default; }
-    .leaflet-container .leaflet-interactive:focus { outline: none; }
-    .map-note { display: block; margin-top: 6px; font-size: 11.5px; }
+
+
+    #map.leaflet-grab,
+    #map.leaflet-dragging .leaflet-grab {
+      cursor: default;
+    }
+
+
+    .leaflet-container .leaflet-interactive:focus {
+      outline: none;
+    }
+
+
+    .map-note {
+      display: block;
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+
     .map-legend {
       display: flex;
       gap: 8px;
@@ -692,42 +1219,100 @@
       flex-wrap: wrap;
       font-size: 11px;
       font-weight: 500;
-      color: var(--muted);
+      color: var(--text-muted);
       margin-top: 8px;
     }
+
+
     .map-legend i {
       display: inline-block;
       width: 105px;
       height: 8px;
       border-radius: 99px;
-      background: linear-gradient(90deg, var(--map-low), #16AF98, #007377);
-      border: 1px solid var(--btn-sec-border);
+      background: linear-gradient(90deg, var(--map-low), var(--brand-mint), var(--brand-teal));
+      border: 1px solid var(--primary-border);
     }
 
-    #ranking { max-height: 280px; padding-right: 4px; }
+
+    html.dark .leaflet-control-attribution {
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--text-muted);
+    }
+
+
+    html.dark .leaflet-control-attribution a {
+      color: var(--brand-cyan);
+    }
+
+
+    html.dark .leaflet-tooltip {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.5);
+    }
+
+
+    #ranking {
+      max-height: 280px;
+      padding-right: 6px;
+    }
+
+
     .target-pct {
-      font-size: 27px;
+      font-family: var(--font-mono);
+      font-size: 26px;
       font-weight: 800;
-      color: var(--orange);
-      margin: 6px 0;
+      color: var(--amber-text);
+      margin: 8px 0;
       letter-spacing: -0.02em;
       text-align: center;
     }
+
+
     .target-stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin: 8px 0 10px;
     }
-    .target-stat {
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 8px 10px;
-    }
-    .target-stat small { display: block; font-size: 11px; }
-    .target-stat b { font-size: 15px; color: var(--value); font-variant-numeric: tabular-nums; }
 
+
+    .target-stat {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+    }
+
+
+    .target-stat small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+
+    .target-stat b {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+
+    .panel-footnote {
+      display: block;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+
+    /* ==========================================================================
+       Regional Breakdown Table & Column Toggle Pills (mongrc Data Grid)
+       ========================================================================== */
     .tabletop {
       display: flex;
       justify-content: space-between;
@@ -735,350 +1320,538 @@
       gap: 14px;
       flex-wrap: wrap;
     }
-    .tabletop > div:first-child { flex: 0 1 auto; }
-    .tabletop h2 { margin-bottom: 2px; }
+
+
+    .tabletop .panel-title {
+      margin-bottom: 2px;
+    }
+
+
+    .table-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+
     .table-actions {
       display: flex;
-      align-items: stretch;
+      align-items: center;
       gap: 8px;
       flex: 0 1 390px;
       max-width: 100%;
     }
-    .table-actions #search {
+
+
+    .table-actions .search-input {
       flex: 1 1 auto;
-      width: auto;
       min-width: 170px;
-      height: 36px;
-      font-size: 13px;
+      min-height: 36px;
     }
+
+
     #resetFilters {
       flex: 0 0 auto;
-      width: auto;
-      height: 36px;
-      margin: 0;
+      min-height: 36px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       white-space: nowrap;
-      background: var(--btn-sec-bg);
-      color: var(--heading);
-      border: 1px solid var(--btn-sec-border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
       padding: 0 14px;
-      font-size: 13px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    #resetFilters:hover:not(:disabled) { background: var(--btn-sec-hover); box-shadow: none; }
-    .tablecount { font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 8px; }
+
+
+    #resetFilters:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .tablecount {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 12px 0 8px;
+    }
+
 
     .col-toggles {
       display: grid;
       grid-template-columns: auto repeat(5, minmax(0, 1fr));
-      gap: 10px 14px;
-      align-items: start;
+      gap: 8px 10px;
+      align-items: stretch;
       padding: 12px 14px;
-      margin-bottom: 10px;
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 10px;
+      margin-bottom: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
     }
+
+
     .col-toggles-title {
       grid-column: 1;
       grid-row: 1;
-      font-size: 12.5px;
-      font-weight: 400;
-      color: var(--heading);
-      padding-top: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding-top: 8px;
       padding-right: 4px;
       white-space: nowrap;
     }
-    .col-toggle-item {
-      display: inline-flex;
-      align-items: flex-start;
-      gap: 7px;
-      font-size: 12.5px;
-      font-weight: 400;
-      line-height: 1.3;
-      color: var(--ink);
-      cursor: pointer;
-      user-select: none;
-    }
-    .col-toggle-item .ui-checkbox { margin-top: 1px; }
 
-    .ui-checkbox {
-      --primary-color: #00898b;
-      --secondary-color: #ffffff;
-      --primary-hover-color: #00a3a6;
-      --checkbox-diameter: 20px;
-      --checkbox-border-radius: 5px;
-      --checkbox-border-color: #bcd4d2;
-      --checkbox-border-width: 1px;
-      --checkbox-border-style: solid;
-      --checkmark-size: 1.2;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      appearance: none;
-      width: var(--checkbox-diameter);
-      height: var(--checkbox-diameter);
-      border-radius: var(--checkbox-border-radius);
-      background: var(--surface);
-      border: var(--checkbox-border-width) var(--checkbox-border-style) var(--checkbox-border-color);
-      transition: all 0.3s;
-      cursor: pointer;
+
+    /* mongrc Animated Checkbox Pill (.checkbox-wrapper-15) */
+    .checkbox-wrapper-15 {
       position: relative;
-      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:focus-visible + .cbx {
+      outline: 2px solid var(--primary-text);
+      outline-offset: 2px;
+    }
+
+
+    .checkbox-wrapper-15 .cbx {
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+      min-width: 0;
+      min-height: 34px;
+      height: 100%;
+      padding: 5px 9px 5px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+
+    .checkbox-wrapper-15 .cbx:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-light);
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:checked + .cbx {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+    }
+
+
+    .checkbox-wrapper-15 .cbx span {
+      display: inline-block;
+      vertical-align: middle;
+      transform: translate3d(0, 0, 0);
+    }
+
+
+    .checkbox-wrapper-15 .cbx span:first-child {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      border-radius: var(--checkbox-border-radius);
+      transform: scale(1);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      transition: all 0.18s ease;
       flex-shrink: 0;
     }
-    html.dark .ui-checkbox {
-      --primary-hover-color: #16AF98;
-      --checkbox-border-color: #2d5155;
-    }
-    .ui-checkbox, .ui-checkbox *, .ui-checkbox *::before, .ui-checkbox *::after { box-sizing: border-box; }
-    .ui-checkbox::after {
-      content: "";
+
+
+    .checkbox-wrapper-15 .cbx span:first-child svg {
       position: absolute;
-      inset: 0;
-      box-shadow: 0 0 0 calc(var(--checkbox-diameter) / 2.5) var(--primary-color);
-      border-radius: inherit;
-      opacity: 0;
-      transition: all 0.5s cubic-bezier(0.12, 0.4, 0.29, 1.46);
-    }
-    .ui-checkbox::before {
-      top: 40%;
-      left: 50%;
-      content: "";
-      position: absolute;
-      width: 4px;
+      z-index: 1;
+      top: 3px;
+      left: 2.5px;
+      width: 9px;
       height: 7px;
-      border-right: 2px solid var(--secondary-color);
-      border-bottom: 2px solid var(--secondary-color);
-      transform: translate(-50%, -50%) rotate(45deg) scale(0);
-      opacity: 0;
-      transition: all 0.1s cubic-bezier(0.71, -0.46, 0.88, 0.6), opacity 0.1s;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 16px;
+      stroke-dashoffset: 16px;
+      transition: all 0.22s ease;
+      transition-delay: 0.06s;
     }
-    .ui-checkbox:hover { border-color: var(--primary-hover-color); }
-    .ui-checkbox:checked { background: var(--primary-color); border-color: transparent; }
-    .ui-checkbox:checked::before {
+
+
+    .checkbox-wrapper-15 .cbx span:first-child:before {
+      content: "";
+      width: 100%;
+      height: 100%;
+      background: var(--brand-teal);
+      display: block;
+      transform: scale(0);
       opacity: 1;
-      transform: translate(-50%, -50%) rotate(45deg) scale(var(--checkmark-size));
-      transition: all 0.2s cubic-bezier(0.12, 0.4, 0.29, 1.46) 0.1s;
+      border-radius: var(--checkbox-border-radius);
     }
-    .ui-checkbox:active:not(:checked)::after { box-shadow: none; transition: none; opacity: 1; }
 
-    .scroll { overflow: auto; max-height: 460px; border-radius: 9px; border: 1px solid var(--line); }
-    #ranking.scroll { border: 0; border-radius: 0; }
 
-    table {
-      border-collapse: collapse;
+    .checkbox-wrapper-15 .cbx span:last-child {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin-left: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      color: var(--text-secondary);
+      transition: color 0.15s ease;
+    }
+
+
+    .checkbox-wrapper-15 .cbx:hover span:first-child {
+      border-color: var(--primary-text);
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:first-child {
+      border-color: var(--brand-teal);
+      background: var(--brand-teal);
+      animation: check-15 0.35s ease;
+    }
+
+
+    html.dark .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:first-child {
+      border-color: var(--brand-cyan);
+      background: var(--brand-cyan);
+    }
+
+
+    html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
+      stroke: #020617;
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:first-child svg {
+      stroke-dashoffset: 0;
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:first-child:before {
+      transform: scale(1.85);
+      opacity: 0;
+      transition: all 0.35s ease;
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:last-child {
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+
+
+    @keyframes check-15 {
+      50% { transform: scale(1.12); }
+    }
+
+
+    .scroll {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      max-height: 460px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+
+    #ranking.scroll {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+
+    table.data-table {
+      border-collapse: separate;
+      border-spacing: 0;
       width: 100%;
       font-size: 12px;
-      font-variant-numeric: tabular-nums;
     }
-    td, th {
+
+
+    table.data-table th,
+    table.data-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+
+    table.data-table th:last-child,
+    table.data-table td:last-child {
+      border-right: none;
+    }
+
+
+    table.data-table td {
       text-align: right;
-      padding: 7px 9px;
-      border-bottom: 1px solid var(--table-row-border);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      white-space: nowrap;
     }
-    td { white-space: nowrap; }
-    td.col-text {
+
+
+    table.data-table td.col-text {
       text-align: left;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      color: var(--text-main);
       white-space: normal;
-      line-height: 1.25;
-      min-width: 135px;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      line-height: 1.3;
+      min-width: 140px;
     }
-    tbody tr:hover td.col-text {
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-sm);
-    }
-    th {
+
+
+    table.data-table th {
       position: sticky;
       top: 0;
-      background: var(--table-head);
-      z-index: 1;
+      background-color: var(--table-header-bg);
+      z-index: 2;
       padding: 0;
       vertical-align: middle;
       text-align: center;
-      min-width: 108px;
+      white-space: nowrap;
+      user-select: none;
     }
-    th.col-text { min-width: 138px; text-align: center; }
-    tbody tr:nth-child(even) { background: var(--table-stripe); }
-    tbody tr:hover { background: var(--table-hover); }
+
+
+    table.data-table th.col-text {
+      min-width: 142px;
+      text-align: left;
+    }
+
+
+    /* Sticky First Column (Provinsi) */
+    table.data-table th.sticky-col-1,
+    table.data-table td.sticky-col-1 {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      border-right: 2px solid var(--sticky-divider);
+    }
+
+
+    table.data-table td.sticky-col-1 {
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+
+    table.data-table th.sticky-col-1 {
+      z-index: 4;
+      background: var(--table-header-bg);
+    }
+
+
+    table.data-table tbody tr:nth-child(even) td,
+    table.data-table tbody tr:nth-child(even) td.sticky-col-1 {
+      background-color: var(--surface-zebra);
+    }
+
+
+    table.data-table tbody tr:hover td,
+    table.data-table tbody tr:hover td.sticky-col-1 {
+      background-color: var(--primary-light);
+    }
+
+
     button.sort {
       margin: 0;
       width: 100%;
       background: transparent;
-      color: var(--value);
-      font-size: 11.5px;
-      font-weight: 700;
-      line-height: 1.25;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
       text-align: center;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 8px 8px;
+      gap: 5px;
+      padding: 9px 12px;
+      border: 0;
       border-radius: 0;
-      white-space: normal;
-      word-break: break-word;
-      box-shadow: none;
-      transform: none;
-      transition: color 0.15s ease;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
+
+
+    th.col-text button.sort {
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+
     button.sort:hover:not(:disabled) {
-      background: transparent;
-      color: #007d81;
-      filter: none;
-      transform: none;
-      box-shadow: none;
+      background-color: var(--surface-hover);
+      color: var(--primary-text);
     }
-    html.dark button.sort:hover:not(:disabled) {
-      color: #ffffff;
-    }
+
+
     button.sort span {
-      color: var(--muted);
+      color: var(--text-muted);
       white-space: nowrap;
       flex-shrink: 0;
       font-size: 10px;
-      transition: color 0.15s ease;
     }
-    button.sort:hover:not(:disabled) span { color: #6e898c; }
-    html.dark button.sort:hover:not(:disabled) span { color: #b5d3d0; }
-    th[aria-sort=ascending] button.sort span,
-    th[aria-sort=descending] button.sort span { color: var(--heading); }
-    th[aria-sort=ascending], th[aria-sort=descending] { background: var(--table-head-active); }
+
+
+    th[aria-sort="ascending"],
+    th[aria-sort="descending"] {
+      background-color: var(--primary-light);
+    }
+
+
+    th[aria-sort="ascending"] button.sort,
+    th[aria-sort="descending"] button.sort,
+    th[aria-sort="ascending"] button.sort span,
+    th[aria-sort="descending"] button.sort span {
+      color: var(--primary-text);
+    }
+
 
     footer {
-      max-width: 1800px;
+      max-width: 1440px;
       width: 100%;
-      margin: 4px auto 0;
-      padding: 12px 20px 20px;
+      margin: 0 auto;
+      padding: 8px 24px 24px;
       text-align: center;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--text-muted);
       letter-spacing: 0.01em;
     }
 
-    /* Floating Glassmorphism Language Toggle Button */
-    #langToggle.lang-fab {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 1000;
-      width: auto;
-      margin: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px 7px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.56);
-      color: var(--value);
-      border: 1px solid rgba(0, 115, 119, 0.22);
-      box-shadow: 0 8px 28px rgba(0, 88, 91, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-      -webkit-backdrop-filter: blur(18px) saturate(175%);
-      backdrop-filter: blur(18px) saturate(175%);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-    }
-    html.dark #langToggle.lang-fab {
-      background: rgba(18, 36, 38, 0.56);
-      color: var(--value);
-      border: 1px solid rgba(58, 211, 188, 0.28);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    }
-    #langToggle.lang-fab:hover:not(:disabled) {
-      filter: none;
-      transform: translateY(-2px);
-      background: rgba(255, 255, 255, 0.74);
-      border-color: rgba(0, 115, 119, 0.36);
-      box-shadow: 0 12px 32px rgba(0, 88, 91, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-    }
-    html.dark #langToggle.lang-fab:hover:not(:disabled) {
-      background: rgba(23, 46, 49, 0.74);
-      border-color: rgba(58, 211, 188, 0.44);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    }
-    #langToggle.lang-fab:active:not(:disabled) {
-      transform: translateY(0);
-    }
-    .lang-fab-flag {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: block;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
-    }
-    html.dark .lang-fab-flag {
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
-    }
-    .lang-fab-code {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      line-height: 1;
-    }
-    .lang-fab-code .is-inactive {
-      opacity: 0.48;
-      font-weight: 600;
-    }
 
-    html.dark .leaflet-control-attribution {
-      background: rgba(18, 36, 38, 0.85);
-      color: var(--muted);
-    }
-    html.dark .leaflet-control-attribution a { color: var(--heading); }
-    html.dark .leaflet-tooltip {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--line);
-      box-shadow: var(--shadow-md);
-    }
-
-    @media (min-width: 1121px) {
-      .layout { grid-template-columns: 220px minmax(0, 1fr); gap: 14px; }
-      aside { padding: 12px; }
-      .hero-grid { grid-template-columns: minmax(0, 2.6fr) minmax(270px, 1fr); gap: 14px; }
-      .cards { gap: 8px; }
-      .kpi { padding: 9px 10px; min-width: 0; }
-      .kpi:nth-child(1) { padding: 12px; gap: 8px; }
-      .kpi b { overflow-wrap: anywhere; font-size: clamp(16px, 1.15vw, 20px); }
-      .kpi:nth-child(1) b { font-size: clamp(20px, 1.65vw, 27px); }
-    }
-    @media (max-width: 1120px) {
-      .hero-grid { grid-template-columns: 1fr; }
+    /* ==========================================================================
+       Responsive Breakpoints
+       ========================================================================== */
+    @media (max-width: 1180px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
       .cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: auto repeat(3, minmax(0, 1fr));
       }
-      .kpi:nth-child(1) {
-        grid-column: span 2;
-        justify-content: space-between;
+    }
+
+
+    /* Collapse all top-right header controls into hamburger menu on Tablet & Mobile */
+    @media (max-width: 991px) {
+      .header-inner {
+        padding: 0 16px;
+        height: 58px;
       }
-      .kpi:nth-child(1) b { width: auto; margin-top: 0; }
+      .header-actions {
+        display: none;
+      }
+      .hamburger-btn {
+        display: inline-flex;
+      }
+      .page-shell,
+      .panels {
+        grid-template-columns: 1fr;
+      }
+      .page-shell {
+        padding: 16px;
+      }
+      aside {
+        position: static;
+      }
+      .col-toggles {
+        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      }
+      .col-toggles-title {
+        grid-column: 1 / -1;
+        padding-top: 0;
+      }
+      .checkbox-wrapper-15 {
+        grid-column: auto !important;
+        grid-row: auto !important;
+      }
+      footer {
+        padding: 6px 16px 20px;
+      }
     }
-    @media (max-width: 900px) {
-      .layout, .panels { grid-template-columns: 1fr; }
-      aside { position: static; }
-      .layout { padding: 12px 12px 6px; }
-      footer { padding: 10px 12px 18px; }
-      .col-toggles { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-      .col-toggles-title { grid-column: 1 / -1; }
-      .col-toggle-item { grid-column: auto !important; grid-row: auto !important; }
-    }
+
+
     @media (max-width: 600px) {
-      .brand { gap: 12px; }
-      .brand-logo { width: 44px; height: 44px; }
-      .header-inner { gap: 12px; }
-      .table-actions { flex: 1 1 100%; }
-      .table-actions #search { min-width: 0; }
-      .kpi:nth-child(1) { padding: 13px 14px; min-height: 82px; }
-      .kpi:nth-child(1) b { font-size: 22px; }
-      #langToggle.lang-fab { right: 14px; bottom: 14px; }
+      .brand-title {
+        font-size: 15.5px;
+      }
+      .brand-logo {
+        width: 30px;
+        height: 30px;
+      }
+      .page-shell {
+        padding: 12px;
+      }
+      .drawer-actions {
+        grid-template-columns: 1fr;
+      }
+      .table-actions {
+        flex: 1 1 100%;
+      }
+      .table-actions .search-input {
+        min-width: 0;
+      }
+      .kpi-card.highlight {
+        padding: 13px 14px;
+        min-height: 78px;
+      }
+      .kpi-card.highlight .kpi-value {
+        font-size: 21px;
+      }
+      table.data-table th.sticky-col-1,
+      table.data-table td.sticky-col-1 {
+        min-width: 124px;
+      }
+    }
+
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
   <script>
@@ -1088,54 +1861,145 @@
   </script>
 </head>
 <body>
-  <!-- Kemenkes Blurred Loading Screen Overlay -->
+  <!-- Full-Screen Loading Overlay -->
   <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Memuat data">
     <span class="loader" aria-hidden="true"></span>
   </div>
 
-  <header>
+
+  <!-- Sticky Glassmorphic Top Header (mongrc Shell) -->
+  <header class="site-header">
     <div class="header-inner">
-      <div class="brand">
-        <img src="./favicon_f44d1301.png" alt="Logo Dashboard Tracing TB CKG" class="brand-logo">
-        <div>
-          <h1 id="headerTitle">Dashboard Tracing TB Terintegrasi CKG</h1>
-          <small id="date">Memuat data...</small>
+      <div class="header-left">
+        <div class="brand-lockup">
+          <img src="./favicon_f44d1301.png" alt="Logo Dashboard Tracing TB CKG" class="brand-logo">
+          <div class="brand-text">
+            <h1 id="headerTitle" class="brand-title">Dashboard Tracing TB <span class="brand-accent">CKG</span></h1>
+            <small id="date" class="brand-subtitle">Memuat data...</small>
+          </div>
         </div>
       </div>
 
+
+      <!-- Desktop Top-Right Actions -->
       <div class="header-actions">
-        <label class="switch" title="Ubah mode terang / gelap" aria-label="Ubah mode terang atau gelap">
-          <input id="input" type="checkbox">
-          <div class="slider round">
-            <div class="sun-moon">
-              <svg id="moon-dot-1" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="moon-dot-2" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="moon-dot-3" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="light-ray-1" class="light-ray" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="light-ray-2" class="light-ray" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="light-ray-3" class="light-ray" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-1" class="cloud-dark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-2" class="cloud-dark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-3" class="cloud-dark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-4" class="cloud-light" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-5" class="cloud-light" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-6" class="cloud-light" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-            </div>
-            <div class="stars">
-              <svg id="star-1" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
-              <svg id="star-2" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
-              <svg id="star-3" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
-              <svg id="star-4" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
-            </div>
+        <button id="langToggle" type="button" class="lang-toggle-btn" aria-label="Ganti bahasa ke English (EN)" title="Ganti bahasa ke English (EN)">
+          <span id="langFlag" aria-hidden="true"></span>
+          <span id="langCode" class="lang-code-text"></span>
+        </button>
+
+
+        <div class="theme-toggle-group" role="group" aria-label="Mode tampilan">
+          <button type="button" class="theme-toggle-btn" data-theme-target="light" title="Mode terang" aria-label="Mode terang">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+          <button type="button" class="theme-toggle-btn" data-theme-target="dark" title="Mode gelap" aria-label="Mode gelap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </div>
+
+
+        <button id="download" type="button" class="nav-btn" title="Unduh file Excel (.xlsx)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="downloadLabel">Download XLSX</span>
+        </button>
+
+
+        <button id="refresh" type="button" class="refresh-btn">
+          <svg class="refresh-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span id="refreshLabel">Muat ulang data</span>
+        </button>
+      </div>
+
+
+      <!-- Mobile / Tablet Hamburger Toggle -->
+      <button id="headerMenuBtn" type="button" class="hamburger-btn" aria-expanded="false" aria-controls="headerDrawer" aria-label="Buka menu navigasi">
+        <svg class="icon-menu" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+        <svg class="icon-close" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+
+    <!-- Mobile / Tablet Collapsible Header Menu -->
+    <div id="headerDrawer" class="mobile-header-drawer" aria-hidden="true">
+      <div class="drawer-grid">
+        <div class="drawer-row">
+          <span id="drawerLangLabel" class="drawer-row-label">Bahasa</span>
+          <button id="langToggleMobile" type="button" class="lang-toggle-btn" aria-label="Ganti bahasa ke English (EN)">
+            <span id="langFlagMobile" aria-hidden="true"></span>
+            <span id="langCodeMobile" class="lang-code-text"></span>
+          </button>
+        </div>
+
+
+        <div class="drawer-row">
+          <span id="drawerThemeLabel" class="drawer-row-label">Mode Tampilan</span>
+          <div class="theme-toggle-group" role="group" aria-label="Mode tampilan">
+            <button type="button" class="theme-toggle-btn" data-theme-target="light" title="Mode terang" aria-label="Mode terang">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+            </button>
+            <button type="button" class="theme-toggle-btn" data-theme-target="dark" title="Mode gelap" aria-label="Mode gelap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              </svg>
+            </button>
           </div>
-        </label>
+        </div>
+
+
+        <div class="drawer-actions">
+          <button id="downloadMobile" type="button" class="nav-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="downloadLabelMobile">Download XLSX</span>
+          </button>
+
+
+          <button id="refreshMobile" type="button" class="refresh-btn">
+            <svg class="refresh-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+            <span id="refreshLabelMobile">Muat ulang data</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <div class="layout">
+
+  <div class="page-shell">
     <aside>
-      <h2 id="filterHeading">Filter data</h2>
+      <h2 id="filterHeading" class="panel-title">Filter data</h2>
       <label id="provinceLabel" for="provinceInput">Provinsi</label>
       <div class="combo" id="provinceCombo">
         <div class="combo-control">
@@ -1144,6 +2008,7 @@
         </div>
         <div class="combo-menu" role="listbox"></div>
       </div>
+
 
       <label id="districtLabel" for="districtInput">Kabupaten/Kota</label>
       <div class="combo" id="districtCombo">
@@ -1154,6 +2019,7 @@
         <div class="combo-menu" role="listbox"></div>
       </div>
 
+
       <label id="groupLabel" for="groupInput">Populasi</label>
       <div class="combo" id="groupCombo">
         <div class="combo-control">
@@ -1162,6 +2028,7 @@
         </div>
         <div class="combo-menu" role="listbox"></div>
       </div>
+
 
       <label id="metricLabel" for="metricInput">Indikator peta / peringkat</label>
       <div class="combo" id="metricCombo">
@@ -1172,33 +2039,16 @@
         <div class="combo-menu" role="listbox"></div>
       </div>
 
-      <button id="download" type="button" title="Unduh file Excel (.xlsx)">Download XLSX</button>
-      <button id="refresh" type="button">
-        <svg class="refresh-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <g>
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-            <path d="M16 16h5v5" />
-            <animateTransform
-              attributeName="transform"
-              type="rotate"
-              values="0 12 12; 18 12 12; 0 12 12"
-              keyTimes="0; 0.5; 1"
-              dur="3.2s"
-              repeatCount="indefinite" />
-          </g>
-        </svg>
-        <span id="refreshLabel">Muat ulang data</span>
-      </button>
-      <p><small id="sidebarNote">Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</small></p>
+
+      <p id="sidebarNote" class="sidebar-footnote">Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</p>
     </aside>
+
 
     <main>
       <div class="hero-grid">
-        <section>
+        <section class="card-panel">
           <div class="map-head">
-            <h2 id="mapHeading">Distribusi</h2>
+            <h2 id="mapHeading" class="panel-title">Distribusi</h2>
             <div class="map-head-right">
               <span id="mapBadge" class="map-badge">NASIONAL</span>
               <button id="resetMap" type="button" class="map-reset-btn" title="Reset pilihan peta">
@@ -1215,30 +2065,34 @@
           <small id="mapNote" class="map-note" aria-live="polite">Klik wilayah pada peta untuk menyoroti ringkasan indikator.</small>
         </section>
 
+
         <div class="cards" id="cards"></div>
       </div>
 
+
       <div class="panels">
-        <section>
-          <h2 id="rankingHeading">Peringkat wilayah</h2>
+        <section class="card-panel">
+          <h2 id="rankingHeading" class="panel-title">Peringkat wilayah</h2>
           <div class="scroll" id="ranking"></div>
         </section>
 
-        <section>
-          <h2 id="targetHeading">Capaian target tracing</h2>
+
+        <section class="card-panel">
+          <h2 id="targetHeading" class="panel-title">Capaian target tracing</h2>
           <div id="target"></div>
-          <small id="targetNote">Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.</small>
+          <small id="targetNote" class="panel-footnote">Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.</small>
         </section>
       </div>
 
-      <section>
+
+      <section class="card-panel">
         <div class="tabletop">
           <div>
-            <h2 id="tableHeading">Rincian wilayah</h2>
-            <small id="tableSubheading">Klik judul kolom untuk mengurutkan data.</small>
+            <h2 id="tableHeading" class="panel-title">Rincian wilayah</h2>
+            <small id="tableSubheading" class="table-sub">Klik judul kolom untuk mengurutkan data.</small>
           </div>
           <div class="table-actions">
-            <input id="search" type="search" placeholder="Cari provinsi / kabupaten..." aria-label="Cari wilayah">
+            <input id="search" class="search-input" type="search" placeholder="Cari provinsi / kabupaten..." aria-label="Cari wilayah">
             <button id="resetFilters" type="button">Reset filter</button>
           </div>
         </div>
@@ -1249,38 +2103,41 @@
     </main>
   </div>
 
+
   <footer>dashboard-tb-ckg v0.1 (initial-release) &#9642; GeoJSON &#9642; GoogleScript</footer>
 
-  <!-- Floating Glassmorphism Language Toggle Button -->
-  <button id="langToggle" type="button" class="lang-fab" aria-label="Switch language (EN/ID)" title="Switch language (EN / ID)">
-    <span id="langFlag" aria-hidden="true"></span>
-    <span id="langCode" class="lang-fab-code"></span>
-  </button>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycby-K0xaIFCQtK-YLdkROMZ-k_v51aLFo5f3Y0N7mptFzoLC7e-2xv_mpILc1NfYPnk2/exec';
     const RELATION_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1OdGIng8-62Nm8NwNUm3wOT_GVBsMjad03e23Vftuc7M/gviz/tq?tqx=out:csv&gid=0';
+
 
     const ADM1_URLS = [
       'https://raw.githubusercontent.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces/main/GeoJSON/indonesia-38-provinces.geojson',
       'https://cdn.jsdelivr.net/gh/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces@main/GeoJSON/indonesia-38-provinces.geojson'
     ];
 
+
     const FLAG_SVGS = {
-      id: '<svg class="lang-fab-flag" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><clipPath id="flag-clip-id"><circle cx="16" cy="16" r="16"/></clipPath><g clip-path="url(#flag-clip-id)"><rect width="32" height="16" y="0" fill="#CE1126"/><rect width="32" height="16" y="16" fill="#FFFFFF"/></g></svg>',
-      en: '<svg class="lang-fab-flag" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><clipPath id="flag-clip-en"><circle cx="16" cy="16" r="16"/></clipPath><g clip-path="url(#flag-clip-en)"><rect width="32" height="32" fill="#012169"/><path d="M0,0 L32,32 M32,0 L0,32" stroke="#FFFFFF" stroke-width="6"/><path d="M0,0 L32,32 M32,0 L0,32" stroke="#C8102E" stroke-width="3.2"/><path d="M16,0 V32 M0,16 H32" stroke="#FFFFFF" stroke-width="10"/><path d="M16,0 V32 M0,16 H32" stroke="#C8102E" stroke-width="6"/></g></svg>'
+      id: '<svg class="lang-flag-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><clipPath id="flag-clip-id"><circle cx="16" cy="16" r="16"/></clipPath><g clip-path="url(#flag-clip-id)"><rect width="32" height="16" y="0" fill="#CE1126"/><rect width="32" height="16" y="16" fill="#FFFFFF"/></g></svg>',
+      en: '<svg class="lang-flag-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><clipPath id="flag-clip-en"><circle cx="16" cy="16" r="16"/></clipPath><g clip-path="url(#flag-clip-en)"><rect width="32" height="32" fill="#012169"/><path d="M0,0 L32,32 M32,0 L0,32" stroke="#FFFFFF" stroke-width="6"/><path d="M0,0 L32,32 M32,0 L0,32" stroke="#C8102E" stroke-width="3.2"/><path d="M16,0 V32 M0,16 H32" stroke="#FFFFFF" stroke-width="10"/><path d="M16,0 V32 M0,16 H32" stroke="#C8102E" stroke-width="6"/></g></svg>'
     };
+
 
     const I18N = {
       id: {
         pageTitle: 'Dashboard Tracing TB CKG',
-        headerTitle: 'Dashboard Tracing TB Terintegrasi CKG',
+        headerTitleHtml: 'Dashboard Tracing TB <span class="brand-accent">CKG</span>',
+        headerTitlePlain: 'Dashboard Tracing TB Terintegrasi CKG',
         loadingData: 'Memuat data...',
         loadingLatest: 'Memuat data terbaru...',
         loadingMap: 'Memuat peta...',
         loadingBoundaries: 'Memuat batas wilayah...',
-        themeToggleTitle: 'Ubah mode terang / gelap',
         langToggleTitle: 'Ganti bahasa ke English (EN)',
+        drawerLangLabel: 'Bahasa',
+        drawerThemeLabel: 'Mode Tampilan',
+        menuOpenLabel: 'Buka menu navigasi',
+        menuCloseLabel: 'Tutup menu navigasi',
         filterHeading: 'Filter data',
         provinceLabel: 'Provinsi',
         provincePlaceholder: 'Cari provinsi...',
@@ -1337,19 +2194,29 @@
           r: ['Populasi ditracing', 'Riwayat kontak TB', 'Rontgen toraks', 'Terduga TB', 'Diagnosis TCM', 'Diagnosis TB', 'Sakit TB', 'Mendapat TPT'],
           t: ['Total dilakukan tracing', 'Total rontgen toraks', 'Total terduga TB', 'Total diperiksa diagnosis TB', 'Total sakit TB', 'Total mendapat/ memulai TPT']
         },
+        shortTableLabels: {
+          c: ['Kasus Indeks', 'Kontak Ditracing', 'Rontgen Toraks', 'Terduga TB', 'Diagnosis TB', 'Sakit TB', 'Mulai TPT'],
+          r: ['Ditracing', 'Riwayat Kontak', 'Rontgen Toraks', 'Terduga TB', 'Diagnosis TCM', 'Diagnosis TB', 'Sakit TB', 'Dapat TPT'],
+          t: ['Total Tracing', 'Rontgen Toraks', 'Terduga TB', 'Diagnosis TB', 'Sakit TB', 'Mulai/Dapat TPT']
+        },
         derivedMetrics: ['Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)'],
+        shortDerivedMetrics: ['Yield TB (%)', 'Terduga (%)', 'Sakit TB/Terduga (%)'],
         loadError: (msg, hasDb) => `Gagal memuat: ${msg}${hasDb ? ' (menampilkan data terakhir)' : ''}`,
         excelError: msg => `Gagal mengunduh file Excel: ${msg}`
       },
       en: {
         pageTitle: 'TB Tracing CKG Dashboard',
-        headerTitle: 'Integrated CKG TB Tracing Dashboard',
+        headerTitleHtml: 'TB Tracing <span class="brand-accent">CKG</span> Dashboard',
+        headerTitlePlain: 'Integrated CKG TB Tracing Dashboard',
         loadingData: 'Loading data...',
         loadingLatest: 'Loading latest data...',
         loadingMap: 'Loading map...',
         loadingBoundaries: 'Loading administrative boundaries...',
-        themeToggleTitle: 'Switch light / dark mode',
         langToggleTitle: 'Switch language to Bahasa Indonesia (ID)',
+        drawerLangLabel: 'Language',
+        drawerThemeLabel: 'Appearance',
+        menuOpenLabel: 'Open navigation menu',
+        menuCloseLabel: 'Close navigation menu',
         filterHeading: 'Data filters',
         provinceLabel: 'Province',
         provincePlaceholder: 'Search province...',
@@ -1406,18 +2273,27 @@
           r: ['Population traced', 'History of TB contact', 'Chest X-ray', 'Presumptive TB', 'GeneXpert (TCM) diagnosis', 'TB diagnosis', 'Active TB', 'Received TPT'],
           t: ['Total traced', 'Total chest X-ray', 'Total presumptive TB', 'Total tested for TB diagnosis', 'Total active TB', 'Total received/initiated TPT']
         },
+        shortTableLabels: {
+          c: ['Index Cases', 'Contacts Traced', 'Chest X-Ray', 'Presumptive TB', 'TB Diagnosis', 'Active TB', 'Initiated TPT'],
+          r: ['Traced', 'TB Contact', 'Chest X-Ray', 'Presumptive TB', 'TCM Diagnosis', 'TB Diagnosis', 'Active TB', 'Received TPT'],
+          t: ['Total Traced', 'Chest X-Ray', 'Presumptive TB', 'TB Diagnosis', 'Active TB', 'TPT Given']
+        },
         derivedMetrics: ['TB Yield (%)', 'Presumptive proportion (%)', 'Active TB proportion among presumptive (%)'],
+        shortDerivedMetrics: ['TB Yield (%)', 'Presumptive (%)', 'TB/Presumptive (%)'],
         loadError: (msg, hasDb) => `Failed to load: ${msg}${hasDb ? ' (showing last loaded data)' : ''}`,
         excelError: msg => `Failed to download Excel file: ${msg}`
       }
     };
 
+
     let currentLang = localStorage.getItem('tb_ckg_lang') === 'en' ? 'en' : 'id';
     const tStr = () => I18N[currentLang];
 
-    let db, relationRows = [], exportRows = [], tableRows = [], hiddenColumns = new Set(), sortColIdx = 0, sortDir = 1;
+
+    let db, relationRows = [], exportRows = [], tableRows = [], tableShortHeaders = [], hiddenColumns = new Set(), sortColIdx = 0, sortDir = 1;
     let clickedProvince = null, clickedDistrict = null;
     let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, currentFitBounds = null, mapResizeObserver = null, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
+
 
     const $ = id => document.getElementById(id);
     const fmt = x => x == null ? '-' : new Intl.NumberFormat(currentLang === 'en' ? 'en-US' : 'id-ID', { maximumFractionDigits: 2 }).format(x);
@@ -1425,27 +2301,102 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-    function updateLangButton() {
-      const btn = $('langToggle');
-      const flagEl = $('langFlag');
-      const codeEl = $('langCode');
-      if (!btn || !flagEl || !codeEl) return;
-      flagEl.innerHTML = FLAG_SVGS[currentLang];
-      codeEl.innerHTML = currentLang === 'id'
+
+    /* ==========================================================================
+       Theme & Mobile Hamburger Drawer Logic
+       ========================================================================== */
+    function syncThemeButtons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+        const active = btn.dataset.themeTarget === (isDark ? 'dark' : 'light');
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+
+    function setTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem('tb_ckg_theme', isDark ? 'dark' : 'light');
+      syncThemeButtons();
+      updateMapHighlight();
+    }
+
+
+    document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.themeTarget));
+    });
+    syncThemeButtons();
+
+
+    const menuBtn = $('headerMenuBtn');
+    const headerDrawer = $('headerDrawer');
+
+
+    function setDrawerOpen(open) {
+      const isOpen = Boolean(open);
+      menuBtn.setAttribute('aria-expanded', String(isOpen));
+      menuBtn.setAttribute('aria-label', isOpen ? tStr().menuCloseLabel : tStr().menuOpenLabel);
+      headerDrawer.classList.toggle('is-open', isOpen);
+      headerDrawer.setAttribute('aria-hidden', String(!isOpen));
+    }
+
+
+    menuBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      setDrawerOpen(!headerDrawer.classList.contains('is-open'));
+    });
+
+
+    document.addEventListener('click', e => {
+      if (headerDrawer.classList.contains('is-open') &&
+          !headerDrawer.contains(e.target) &&
+          !menuBtn.contains(e.target)) {
+        setDrawerOpen(false);
+      }
+    });
+
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 991 && headerDrawer.classList.contains('is-open')) {
+        setDrawerOpen(false);
+      }
+    });
+
+
+    function updateLangButtons() {
+      const codeHtml = currentLang === 'id'
         ? '<span>ID</span><span class="is-inactive">/ EN</span>'
         : '<span>EN</span><span class="is-inactive">/ ID</span>';
-      btn.title = tStr().langToggleTitle;
-      btn.setAttribute('aria-label', tStr().langToggleTitle);
+
+
+      [
+        [$('langToggle'), $('langFlag'), $('langCode')],
+        [$('langToggleMobile'), $('langFlagMobile'), $('langCodeMobile')]
+      ].forEach(([btn, flagEl, codeEl]) => {
+        if (!btn || !flagEl || !codeEl) return;
+        flagEl.innerHTML = FLAG_SVGS[currentLang];
+        codeEl.innerHTML = codeHtml;
+        btn.title = tStr().langToggleTitle;
+        btn.setAttribute('aria-label', tStr().langToggleTitle);
+      });
     }
+
 
     function applyStaticTranslations() {
       const tr = tStr();
       document.documentElement.lang = currentLang;
       document.title = tr.pageTitle;
-      $('headerTitle').textContent = tr.headerTitle;
+      $('headerTitle').innerHTML = tr.headerTitleHtml;
       $('loadingOverlay')?.setAttribute('aria-label', tr.loadingData);
-      document.querySelector('.switch')?.setAttribute('title', tr.themeToggleTitle);
-      document.querySelector('.switch')?.setAttribute('aria-label', tr.themeToggleTitle);
+
+
+      $('drawerLangLabel').textContent = tr.drawerLangLabel;
+      $('drawerThemeLabel').textContent = tr.drawerThemeLabel;
+      const isDrawerOpen = headerDrawer.classList.contains('is-open');
+      menuBtn.setAttribute('aria-label', isDrawerOpen ? tr.menuCloseLabel : tr.menuOpenLabel);
+
 
       $('filterHeading').textContent = tr.filterHeading;
       $('provinceLabel').textContent = tr.provinceLabel;
@@ -1456,10 +2407,16 @@
       $('groupInput').placeholder = tr.groupPlaceholder;
       $('metricLabel').textContent = tr.metricLabel;
       $('metricInput').placeholder = tr.metricPlaceholder;
-      $('download').textContent = tr.downloadBtn;
+
+
+      $('downloadLabel').textContent = tr.downloadBtn;
+      $('downloadLabelMobile').textContent = tr.downloadBtn;
       $('download').title = tr.downloadTitle;
+      $('downloadMobile').title = tr.downloadTitle;
       $('refreshLabel').textContent = tr.refreshBtn;
+      $('refreshLabelMobile').textContent = tr.refreshBtn;
       $('sidebarNote').textContent = tr.sidebarNote;
+
 
       $('mapHeading').textContent = tr.mapHeading;
       $('resetMapLabel').textContent = tr.resetMapBtn;
@@ -1470,6 +2427,7 @@
         $('mapNote').textContent = tr.mapNoteInitial;
       }
 
+
       $('rankingHeading').textContent = tr.rankingHeading;
       $('targetHeading').textContent = tr.targetHeading;
       $('targetNote').textContent = tr.targetNote;
@@ -1478,31 +2436,41 @@
       $('search').placeholder = tr.searchPlaceholder;
       $('search').setAttribute('aria-label', tr.searchAria);
       $('resetFilters').textContent = tr.resetFiltersBtn;
-      updateLangButton();
+      updateLangButtons();
     }
+
 
     let loadingScroll = null;
     function showLoader() {
       if (!loadingScroll) loadingScroll = { x: window.scrollX, y: window.scrollY };
       document.documentElement.classList.add('is-loading');
-      document.querySelectorAll('body > header, body > .layout, body > footer').forEach(el => el.inert = true);
+      document.querySelectorAll('body > header, body > .page-shell, body > footer').forEach(el => el.inert = true);
       $('loadingOverlay')?.classList.remove('is-hidden');
     }
+
 
     function hideLoader() {
       $('loadingOverlay')?.classList.add('is-hidden');
       document.documentElement.classList.remove('is-loading');
-      document.querySelectorAll('body > header, body > .layout, body > footer').forEach(el => el.inert = false);
+      document.querySelectorAll('body > header, body > .page-shell, body > footer').forEach(el => el.inert = false);
       if (loadingScroll) {
         window.scrollTo({ left: loadingScroll.x, top: loadingScroll.y, behavior: 'instant' });
         loadingScroll = null;
       }
     }
 
+
     window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && headerDrawer.classList.contains('is-open')) {
+        setDrawerOpen(false);
+        menuBtn.focus();
+      }
       if (document.documentElement.classList.contains('is-loading') &&
-          ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar'].includes(e.key)) e.preventDefault();
+          ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar'].includes(e.key)) {
+        e.preventDefault();
+      }
     }, { capture: true });
+
 
     const keyNorm = s => String(s || '')
       .normalize('NFD')
@@ -1511,6 +2479,7 @@
       .replace(/[^A-Z0-9 ]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
+
 
     const provKey = s => {
       const n = keyNorm(s)
@@ -1525,21 +2494,13 @@
       return n;
     };
 
+
     const adm2Core = s => keyNorm(s)
       .replace(/\b(KABUPATEN|KAB|KOTA|CITY|REGENCY|ADMINISTRASI|ADMINISTRATIF|ADM)\b/g, ' ')
       .replace(/\bKEP\b/g, 'KEPULAUAN')
       .replace(/\s+/g, '')
       .trim();
 
-    /* Theme Toggle Sync */
-    const themeToggle = $('input');
-    themeToggle.checked = document.documentElement.classList.contains('dark');
-    themeToggle.addEventListener('change', () => {
-      const isDark = themeToggle.checked;
-      document.documentElement.classList.toggle('dark', isDark);
-      localStorage.setItem('tb_ckg_theme', isDark ? 'dark' : 'light');
-      updateMapHighlight();
-    });
 
     function createSearchableSelect(comboId, onChange) {
       const root = $(comboId);
@@ -1547,13 +2508,16 @@
       const menu = root.querySelector('.combo-menu');
       let items = [], selectedValue = '', activeIndex = -1, isOpen = false;
 
+
       const getSelected = () => items.find(it => it.value === selectedValue) || items[0] || { value: '', label: '' };
+
 
       function syncInput() {
         const sel = getSelected();
         input.value = sel.label;
         input.classList.toggle('is-national', sel.value === '' && comboId === 'provinceCombo');
       }
+
 
       function renderMenu(filterText = '') {
         const q = filterText.trim().toLocaleLowerCase(currentLang === 'en' ? 'en' : 'id');
@@ -1572,6 +2536,7 @@
         }).join('');
       }
 
+
       function openMenu(showAll = true) {
         if (input.disabled) return;
         document.querySelectorAll('.combo.open').forEach(el => { if (el !== root) el.classList.remove('open'); });
@@ -1582,6 +2547,7 @@
         menu.querySelector('.combo-option.selected')?.scrollIntoView({ block: 'nearest' });
       }
 
+
       function closeMenu(restore = true) {
         if (!isOpen) return;
         isOpen = false;
@@ -1590,6 +2556,7 @@
         input.setAttribute('aria-expanded', 'false');
         if (restore) syncInput();
       }
+
 
       function selectValue(val, trigger = true) {
         const found = items.find(it => it.value === val);
@@ -1600,6 +2567,7 @@
         closeMenu(false);
         if (changed && trigger && onChange) onChange(selectedValue);
       }
+
 
       input.addEventListener('focus', () => { input.select(); openMenu(true); });
       input.addEventListener('click', () => { if (!isOpen) openMenu(true); });
@@ -1616,6 +2584,7 @@
         activeIndex = 0;
         renderMenu(input.value);
       });
+
 
       input.addEventListener('keydown', e => {
         const opts = [...menu.querySelectorAll('.combo-option')];
@@ -1638,6 +2607,7 @@
         }
       });
 
+
       menu.addEventListener('mousedown', e => {
         const opt = e.target.closest('.combo-option');
         if (!opt) return;
@@ -1645,7 +2615,9 @@
         selectValue(opt.dataset.val, true);
       });
 
+
       document.addEventListener('click', e => { if (!root.contains(e.target)) closeMenu(true); });
+
 
       return {
         setOptions(list, allLabel = null) {
@@ -1666,6 +2638,7 @@
       };
     }
 
+
     const provinceSelect = createSearchableSelect('provinceCombo', () => {
       clickedProvince = clickedDistrict = null;
       districts();
@@ -1678,6 +2651,7 @@
     const groupSelect = createSearchableSelect('groupCombo', () => { metrics(); render(false); });
     const metricSelect = createSearchableSelect('metricCombo', () => render(false));
 
+
     function populateGroupOptions() {
       const g = tStr().groups;
       const cur = groupSelect.value || 't';
@@ -1689,7 +2663,9 @@
       groupSelect.value = cur;
     }
 
+
     populateGroupOptions();
+
 
     const PROVINCE_ORDER = [
       'ACEH', 'SUMATERA UTARA', 'SUMATERA BARAT', 'RIAU', 'KEPULAUAN RIAU', 'JAMBI',
@@ -1703,11 +2679,13 @@
       'PAPUA SELATAN', 'PAPUA BARAT DAYA'
     ];
 
+
     const defs = {
       c: { get labels() { return tStr().defLabels.c; }, trace: 1, x: 2, s: 3, dx: 4, tb: 5, tpt: 6 },
       r: { get labels() { return tStr().defLabels.r; }, trace: 0, x: 2, s: 3, dx: 5, tb: 6, tpt: 7 },
       t: { get labels() { return tStr().defLabels.t; }, trace: 0, x: 1, s: 2, dx: 3, tb: 4, tpt: 5 }
     };
+
 
     function parseCsvRows(csvText) {
       const rows = [];
@@ -1748,6 +2726,7 @@
       return rows;
     }
 
+
     async function loadRelationTable(forceFetch = false) {
       if (!forceFetch && relationRows.length) return relationRows;
       const res = await fetch(RELATION_SHEET_CSV_URL, { cache: 'no-store' });
@@ -1763,6 +2742,7 @@
         .filter(r => r.mp1 && r.mp2);
     }
 
+
     function buildProvinceOptions(rawProvinces) {
       const uniqueRaw = [...new Set(rawProvinces)];
       const ordered = [];
@@ -1776,6 +2756,7 @@
       provinceSelect.setOptions(ordered, tStr().nationalOption);
     }
 
+
     function fitMapTightly(bounds) {
       if (!leafletMap || !bounds || !bounds.isValid()) return;
       currentFitBounds = bounds;
@@ -1785,6 +2766,7 @@
         leafletMap.fitBounds(currentFitBounds, { padding: [0, 0], animate: false });
       });
     }
+
 
     function setup(d, forceMap = false) {
       const add = (a, b) => Number.isFinite(a) && Number.isFinite(b) ? a + b : null;
@@ -1800,11 +2782,13 @@
       render(forceMap);
     }
 
+
     function districts() {
       const p = provinceSelect.value;
       districtSelect.setOptions([...new Set(db.data.filter(x => !p || x.p === p).map(x => x.d))].sort(), tStr().allDistrictsOption);
       districtSelect.disabled = !p;
     }
+
 
     function metrics(preserveIndex = false) {
       const f = defs[groupSelect.value];
@@ -1814,8 +2798,10 @@
       metricSelect.selectedIndex = (preserveIndex && prevIdx >= 0 && prevIdx < opts.length) ? prevIdx : f.trace;
     }
 
+
     const aggregate = (rows, g) => defs[g].labels.map((_, i) => !rows.length || rows.some(r => r[g][i] == null) ? null : rows.reduce((s, r) => s + r[g][i], 0));
     const values = (a, f) => [...a, pct(a[f.tb], a[f.trace]), pct(a[f.s], a[f.trace]), pct(a[f.tb], a[f.s])];
+
 
     function groupRows(rows, key, g) {
       const m = new Map();
@@ -1826,17 +2812,21 @@
       return [...m].map(([name, rs]) => ({ name, a: aggregate(rs, g) }));
     }
 
+
     const bars = (items, max) => items.map(x =>
       '<div class="line"><span>' + esc(x.name) + '</span><b>' + fmt(x.v) + '</b></div>' +
       '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, (x.v || 0) / (max || 1) * 100)) + '%"></i></div>'
     ).join('');
+
 
     function updateMapBadge() {
       const selectedProv = provinceSelect.value;
       const isNational = !selectedProv;
       const hasMapClick = Boolean(clickedProvince || clickedDistrict);
 
+
       $('resetMap').disabled = !hasMapClick;
+
 
       if (clickedDistrict) {
         $('mapBadge').textContent = clickedDistrict;
@@ -1846,6 +2836,7 @@
         $('mapBadge').textContent = isNational ? tStr().nationalBadge : selectedProv;
       }
     }
+
 
     function renderCards() {
       if (!db) return;
@@ -1857,12 +2848,20 @@
       const rows = db.data.filter(r => (!activeProv || r.p === activeProv) && (!activeDist || r.d === activeDist));
       const v = values(aggregate(rows, g), f);
 
+
       updateMapBadge();
 
+
       $('cards').innerHTML = [f.trace, f.x, f.s, f.dx, f.tb, f.tpt, f.labels.length]
-        .map(i => '<div class="kpi"><small>' + esc(labels[i]) + '</small><b>' + fmt(v[i]) + (i === f.labels.length && v[i] != null ? '%' : '') + '</b></div>')
+        .map((i, idx) =>
+          '<div class="kpi-card' + (idx === 0 ? ' highlight' : '') + '">' +
+            '<span class="kpi-label">' + esc(labels[i]) + '</span>' +
+            '<strong class="kpi-value">' + fmt(v[i]) + (i === f.labels.length && v[i] != null ? '%' : '') + '</strong>' +
+          '</div>'
+        )
         .join('');
     }
+
 
     $('resetMap').onclick = () => {
       if (!clickedProvince && !clickedDistrict) return;
@@ -1871,6 +2870,7 @@
       updateMapHighlight();
       if (currentFitBounds) fitMapTightly(currentFitBounds);
     };
+
 
     $('resetFilters').onclick = () => {
       if (!db) return;
@@ -1888,6 +2888,7 @@
       render(true);
     };
 
+
     function render(forceMap = false) {
       if (!db) return;
       const tr = tStr();
@@ -1898,20 +2899,25 @@
       const mi = metricSelect.selectedIndex;
       const rows = db.data.filter(r => (!p || r.p === p) && (!d || r.d === d));
       const labels = [...f.labels, ...tr.derivedMetrics];
+      const shortLabels = [...tr.shortTableLabels[g], ...tr.shortDerivedMetrics];
+
 
       renderCards();
+
 
       const grouped = groupRows(rows, p ? 'd' : 'p', g)
         .map(x => ({ name: x.name, v: values(x.a, f)[mi] }))
         .sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
       $('ranking').innerHTML = bars(grouped, Math.max(1, ...grouped.map(x => x.v || 0)));
 
+
       const ts = db.targets.filter(x => !p || x.p === p || keyNorm(x.p) === keyNorm(p));
       const sum = k => ts.some(x => x[k] == null) ? null : ts.reduce((s, x) => s + x[k], 0);
       const t = sum('t'), act = sum('a');
 
+
       $('target').innerHTML = d
-        ? '<p><small>' + esc(tr.targetDistrictUnavailable) + '</small></p>'
+        ? '<p class="panel-footnote">' + esc(tr.targetDistrictUnavailable) + '</p>'
         : '<div class="line"><span>' + esc(tr.targetLocus) + '</span><b>' + fmt(sum('l')) + '</b></div>' +
           '<div class="target-stats">' +
             '<div class="target-stat"><small>' + esc(tr.targetPeople) + '</small><b>' + fmt(t) + '</b></div>' +
@@ -1920,11 +2926,14 @@
           '<div class="target-pct">' + fmt(pct(act, t)) + '%</div>' +
           bars([{ name: tr.targetAchievement, v: act }], t);
 
+
       tableRows = [[tr.colProvince, tr.colDistrict, ...labels], ...rows.map(r => [r.p, r.d, ...values(r[g], f)])];
+      tableShortHeaders = [tr.colProvince, tr.colDistrict, ...shortLabels];
       renderColumnToggles();
       drawTable();
       return drawMap(forceMap);
     }
+
 
     function renderColumnToggles() {
       if (!tableRows.length) return;
@@ -1932,21 +2941,27 @@
       const metricCols = headers.slice(2);
       const splitIndex = Math.ceil(metricCols.length / 2);
 
+
       $('columnToggles').innerHTML =
         '<span class="col-toggles-title">' + esc(tStr().columnsTitle) + '</span>' +
         metricCols.map((h, idx) => {
           const colIdx = idx + 2;
           const row = idx < splitIndex ? 1 : 2;
           const col = (idx < splitIndex ? idx : idx - splitIndex) + 2;
-          return '<label class="col-toggle-item" style="grid-row:' + row + ';grid-column:' + col + '">' +
-            '<input type="checkbox" class="ui-checkbox" data-col-idx="' + colIdx + '"' + (!hiddenColumns.has(colIdx) ? ' checked' : '') + '>' +
-            '<span>' + esc(h) + '</span>' +
-          '</label>';
+          const inputId = 'col-cbx-' + colIdx;
+          return '<div class="checkbox-wrapper-15" style="grid-row:' + row + ';grid-column:' + col + '">' +
+            '<input class="inp-cbx" id="' + inputId + '" type="checkbox" data-col-idx="' + colIdx + '"' + (!hiddenColumns.has(colIdx) ? ' checked' : '') + '>' +
+            '<label class="cbx" for="' + inputId + '">' +
+              '<span><svg viewBox="0 0 12 9"><polyline points="1 5 4 8 11 1"></polyline></svg></span>' +
+              '<span>' + esc(h) + '</span>' +
+            '</label>' +
+          '</div>';
         }).join('');
     }
 
+
     $('columnToggles').addEventListener('change', e => {
-      const cb = e.target.closest('input.ui-checkbox[data-col-idx]');
+      const cb = e.target.closest('input.inp-cbx[data-col-idx]');
       if (!cb || !tableRows.length) return;
       const colIdx = Number(cb.dataset.colIdx);
       if (!cb.checked) hiddenColumns.add(colIdx);
@@ -1954,9 +2969,11 @@
       drawTable();
     });
 
+
     async function load() {
-      const button = $('refresh');
-      button.disabled = true;
+      setDrawerOpen(false);
+      const refreshButtons = [$('refresh'), $('refreshMobile')];
+      refreshButtons.forEach(btn => { if (btn) btn.disabled = true; });
       showLoader();
       $('date').textContent = tStr().loadingLatest;
       try {
@@ -1989,27 +3006,32 @@
         $('date').textContent = tStr().loadError(e.message, Boolean(db));
         console.error(e);
       } finally {
-        button.disabled = false;
+        refreshButtons.forEach(btn => { if (btn) btn.disabled = false; });
         hideLoader();
       }
     }
 
+
     function drawTable() {
       if (!tableRows.length) return;
-      const headers = tableRows[0];
-      const visibleIndices = headers
+      const fullHeaders = tableRows[0];
+      const displayHeaders = tableShortHeaders.length === fullHeaders.length ? tableShortHeaders : fullHeaders;
+      const visibleIndices = fullHeaders
         .map((h, i) => ({ h, i }))
         .filter(({ i }) => i < 2 || !hiddenColumns.has(i))
         .map(({ i }) => i);
 
+
       if (!visibleIndices.length) return;
 
+
       let col = sortColIdx;
-      if (col < 0 || col >= headers.length || (col >= 2 && hiddenColumns.has(col))) {
+      if (col < 0 || col >= fullHeaders.length || (col >= 2 && hiddenColumns.has(col))) {
         col = visibleIndices[0];
         sortColIdx = col;
         sortDir = col < 2 ? 1 : -1;
       }
+
 
       const locale = currentLang === 'en' ? 'en' : 'id';
       const q = $('search').value.trim().toLocaleLowerCase(locale);
@@ -2021,26 +3043,32 @@
         return sortDir * (col < 2 ? String(x).localeCompare(String(y), locale, { numeric: true }) : x - y);
       });
 
+
       exportRows = [
-        visibleIndices.map(i => headers[i]),
+        visibleIndices.map(i => fullHeaders[i]),
         ...rows.map(r => visibleIndices.map(i => r[i]))
       ];
 
+
       $('tablecount').textContent = tStr().tableCount(rows.length);
       $('table').innerHTML =
-        '<table><thead><tr>' +
+        '<table class="data-table"><thead><tr>' +
         visibleIndices.map(i => {
-          const h = headers[i];
-          const textCls = i < 2 ? ' class="col-text"' : '';
-          return '<th' + textCls + ' aria-sort="' + (i === col ? (sortDir === 1 ? 'ascending' : 'descending') : 'none') + '"><button class="sort" data-col="' + i + '">' + esc(h) + ' <span>' + (i === col ? (sortDir === 1 ? '▲' : '▼') : '⇅') + '</span></button></th>';
+          const shortLabel = displayHeaders[i];
+          const fullLabel = fullHeaders[i];
+          const cls = [i < 2 ? 'col-text' : '', i === 0 ? 'sticky-col-1' : ''].filter(Boolean).join(' ');
+          const clsAttr = cls ? ' class="' + cls + '"' : '';
+          return '<th' + clsAttr + ' aria-sort="' + (i === col ? (sortDir === 1 ? 'ascending' : 'descending') : 'none') + '"><button class="sort" data-col="' + i + '" title="' + esc(fullLabel) + '">' + esc(shortLabel) + ' <span>' + (i === col ? (sortDir === 1 ? '▲' : '▼') : '⇅') + '</span></button></th>';
         }).join('') +
         '</tr></thead><tbody>' +
         rows.map(r => '<tr>' + visibleIndices.map(i => {
-          const textCls = i < 2 ? ' class="col-text"' : '';
-          return '<td' + textCls + '>' + esc(i < 2 ? r[i] : fmt(r[i])) + '</td>';
+          const cls = [i < 2 ? 'col-text' : '', i === 0 ? 'sticky-col-1' : ''].filter(Boolean).join(' ');
+          const clsAttr = cls ? ' class="' + cls + '"' : '';
+          return '<td' + clsAttr + '>' + esc(i < 2 ? r[i] : fmt(r[i])) + '</td>';
         }).join('') + '</tr>').join('') +
         '</tbody></table>';
     }
+
 
     $('table').addEventListener('click', e => {
       const b = e.target.closest('button[data-col]');
@@ -2051,9 +3079,13 @@
       drawTable();
     });
     $('search').addEventListener('input', drawTable);
-    $('refresh').onclick = load;
 
-    $('langToggle').onclick = () => {
+
+    $('refresh').onclick = load;
+    $('refreshMobile').onclick = load;
+
+
+    function toggleLanguage() {
       currentLang = currentLang === 'id' ? 'en' : 'id';
       localStorage.setItem('tb_ckg_lang', currentLang);
       applyStaticTranslations();
@@ -2068,17 +3100,25 @@
         metrics(true);
         render(false);
       }
-    };
+    }
 
-    $('download').onclick = async () => {
+
+    $('langToggle').onclick = toggleLanguage;
+    $('langToggleMobile').onclick = toggleLanguage;
+
+
+    async function handleDownload() {
       if (!exportRows.length) return;
-      const btn = $('download');
-      const origLabel = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = tStr().preparingDownload;
+      setDrawerOpen(false);
+      const downloadButtons = [$('download'), $('downloadMobile')];
+      const downloadLabels = [$('downloadLabel'), $('downloadLabelMobile')];
+      downloadButtons.forEach(btn => { if (btn) btn.disabled = true; });
+      downloadLabels.forEach(el => { if (el) el.textContent = tStr().preparingDownload; });
+
 
       try {
         if (!window.ExcelJS) throw new Error('Library ExcelJS gagal dimuat.');
+
 
         const headers = exportRows[0];
         const dataRows = exportRows.slice(1);
@@ -2087,19 +3127,22 @@
           ? String.fromCharCode(64 + colCount)
           : String.fromCharCode(64 + Math.floor((colCount - 1) / 26)) + String.fromCharCode(65 + ((colCount - 1) % 26));
 
+
         const wb = new ExcelJS.Workbook();
-        wb.creator = tStr().headerTitle;
+        wb.creator = tStr().headerTitlePlain;
         wb.created = new Date();
         const ws = wb.addWorksheet('Data Tracing TB', {
           views: [{ showGridLines: true, state: 'frozen', ySplit: 5 }]
         });
 
+
         ws.mergeCells(`A1:${lastColLetter}1`);
         const titleCell = ws.getCell('A1');
-        titleCell.value = tStr().headerTitle;
+        titleCell.value = tStr().headerTitlePlain;
         titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FF00585B' } };
         titleCell.alignment = { vertical: 'middle', horizontal: 'left' };
         ws.getRow(1).height = 24;
+
 
         const provLabel = provinceSelect.value || tStr().nationalBadge;
         const distLabel = districtSelect.value || tStr().allDistrictsOption;
@@ -2110,6 +3153,7 @@
         filterCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF4A6366' } };
         filterCell.alignment = { vertical: 'middle', horizontal: 'left' };
         ws.getRow(2).height = 18;
+
 
         const nowStr = new Intl.DateTimeFormat(currentLang === 'en' ? 'en-US' : 'id-ID', {
           day: '2-digit', month: '2-digit', year: 'numeric',
@@ -2122,7 +3166,9 @@
         dateCell.alignment = { vertical: 'middle', horizontal: 'left' };
         ws.getRow(3).height = 18;
 
+
         ws.getRow(4).height = 10;
+
 
         const headerRow = ws.getRow(5);
         headerRow.height = 30;
@@ -2133,6 +3179,7 @@
           right: { style: 'thin', color: { argb: 'FFBCD4D2' } }
         };
 
+
         headers.forEach((h, idx) => {
           const cell = headerRow.getCell(idx + 1);
           cell.value = h;
@@ -2142,6 +3189,7 @@
           cell.border = thinBorder;
         });
 
+
         dataRows.forEach((r, rIdx) => {
           const row = ws.getRow(6 + rIdx);
           row.height = 20;
@@ -2150,6 +3198,7 @@
             const isTextCol = cIdx < 2;
             const headerName = headers[cIdx] || '';
             const isPctCol = headerName.includes('(%)');
+
 
             if (isTextCol) {
               cell.value = val ?? '';
@@ -2164,6 +3213,7 @@
               cell.alignment = { vertical: 'middle', horizontal: 'right' };
             }
 
+
             cell.font = { name: 'Calibri', size: 11, color: { argb: 'FF14363A' } };
             cell.border = thinBorder;
             if (rIdx % 2 === 1) {
@@ -2171,6 +3221,7 @@
             }
           });
         });
+
 
         headers.forEach((h, cIdx) => {
           let maxLen = String(h).length;
@@ -2181,6 +3232,7 @@
           });
           ws.getColumn(cIdx + 1).width = Math.min(Math.max(maxLen + 5, cIdx < 2 ? 22 : 14), 38);
         });
+
 
         const buffer = await wb.xlsx.writeBuffer();
         const blob = new Blob([buffer], {
@@ -2194,10 +3246,15 @@
         alert(tStr().excelError(err.message));
         console.error(err);
       } finally {
-        btn.disabled = false;
-        btn.textContent = origLabel;
+        downloadButtons.forEach(btn => { if (btn) btn.disabled = false; });
+        downloadLabels.forEach(el => { if (el) el.textContent = tStr().downloadBtn; });
       }
-    };
+    }
+
+
+    $('download').onclick = handleDownload;
+    $('downloadMobile').onclick = handleDownload;
+
 
     const shape = f => {
       const p = f?.properties || {};
@@ -2207,6 +3264,7 @@
       const p = f?.properties || {};
       return p.shapeName || p.WADMKK || p.KAB_KOTA || p.NAME_2 || p.name || shape(f);
     };
+
 
     async function fetchJson(url, timeoutMs = 20000) {
       const controller = new AbortController();
@@ -2219,6 +3277,7 @@
         clearTimeout(timer);
       }
     }
+
 
     async function boundaries(level) {
       if (boundaryCache[level]) return boundaryCache[level];
@@ -2237,6 +3296,7 @@
             }
           }
 
+
           const meta = await fetchJson('https://www.geoboundaries.org/api/current/gbOpen/IDN/' + level + '/');
           const geoUrl = meta.simplifiedGeometryGeoJSON || meta.gjDownloadURL;
           if (!geoUrl) throw new Error('URL GeoJSON ' + level + ' tidak ditemukan');
@@ -2250,15 +3310,17 @@
       return pending[level];
     }
 
+
     function isFeatureSelected(name, selectedProv) {
       if (!name) return false;
       return !selectedProv ? name === clickedProvince : name === (clickedDistrict || districtSelect.value);
     }
 
+
     function updateMapHighlight() {
       if (!layer || !currentMatchFn) return;
       const selectedProv = provinceSelect.value;
-      const borderDefault = cssVar('--map-border') || '#d6e6e4';
+      const borderDefault = cssVar('--map-border') || '#cbd5e1';
       layer.setStyle(feat => {
         const k = currentMatchFn(feat);
         const selected = isFeatureSelected(k, selectedProv);
@@ -2270,6 +3332,7 @@
       });
     }
 
+
     async function drawMap(force = false) {
       if (!db) return;
       const tr = tStr();
@@ -2277,7 +3340,9 @@
       const selectedProv = provinceSelect.value;
       const isNational = !selectedProv;
 
+
       updateMapBadge();
+
 
       if (!window.L) {
         $('mapNote').textContent = tr.leafletUnavailable;
@@ -2302,6 +3367,7 @@
         }).setView([-2.5, 118], 4.5);
         leafletMap.attributionControl.addAttribution('Batas: 38 Provinsi GeoJSON / geoBoundaries');
 
+
         if (window.ResizeObserver && !mapResizeObserver) {
           mapResizeObserver = new ResizeObserver(() => {
             if (leafletMap && currentFitBounds && currentFitBounds.isValid()) {
@@ -2313,14 +3379,18 @@
         }
       }
 
+
       $('mapNote').textContent = tr.loadingBoundaries;
+
 
       try {
         relationRows = await loadRelationTable(false);
         if (run !== mapRun) return;
 
+
         const provinces = await boundaries('ADM1');
         if (run !== mapRun) return;
+
 
         const adm1ToMp1 = new Map();
         const mp1ToAdm1 = new Map();
@@ -2329,6 +3399,7 @@
           dbProvByKey.set(keyNorm(r.p), r.p);
           dbProvByKey.set(provKey(r.p), r.p);
         });
+
 
         relationRows.forEach(r => {
           if (!r.mp1) return;
@@ -2343,7 +3414,9 @@
           }
         });
 
+
         let features, scope, match, provinceExtent;
+
 
         if (isNational) {
           features = provinces;
@@ -2359,6 +3432,7 @@
           const targetAdm1Norm = keyNorm(targetAdm1);
           const targetAdm1Canon = provKey(targetAdm1);
 
+
           const pf = provinces.find(f => {
             const raw = shape(f);
             const gNorm = keyNorm(raw);
@@ -2371,11 +3445,14 @@
           });
           if (!pf) throw Error('Batas provinsi belum tersedia untuk ' + selectedProv);
 
+
           const districtsGeo = await boundaries('ADM2');
           if (run !== mapRun) return;
 
+
           scope = db.data.filter(r => r.p === selectedProv);
           const provRelations = relationRows.filter(r => keyNorm(r.mp1) === selNorm || provKey(r.mp1) === selCanon);
+
 
           const dbDistByExact = new Map();
           const dbDistByCore = new Map();
@@ -2385,6 +3462,7 @@
             if (!dbDistByCore.has(c)) dbDistByCore.set(c, []);
             if (!dbDistByCore.get(c).includes(r.d)) dbDistByCore.get(c).push(r.d);
           });
+
 
           const resolveDbDistrict = mp2 => {
             const exact = dbDistByExact.get(keyNorm(mp2));
@@ -2398,6 +3476,7 @@
             return mp2;
           };
 
+
           const adm2ProvinceSets = new Map();
           relationRows.forEach(r => {
             const pCanon = provKey(r.mp1);
@@ -2407,6 +3486,7 @@
               adm2ProvinceSets.get(k).add(pCanon);
             });
           });
+
 
           const adm2ToMp2List = new Map();
           provRelations.forEach(r => {
@@ -2418,6 +3498,7 @@
             });
           });
 
+
           const featureToMp2 = new WeakMap();
           features = districtsGeo.filter(f => {
             const rawGeo = districtShape(f);
@@ -2425,6 +3506,7 @@
             const gCore = adm2Core(rawGeo);
             const candidates = adm2ToMp2List.get(gExact) || adm2ToMp2List.get(gCore);
             if (!candidates || !candidates.length) return false;
+
 
             const lookupKey = adm2ToMp2List.has(gExact) ? gExact : gCore;
             const sharedAcrossProvinces = (adm2ProvinceSets.get(lookupKey)?.size || 0) > 1;
@@ -2436,10 +3518,12 @@
               }
             }
 
+
             if (candidates.length === 1) {
               featureToMp2.set(f, candidates[0]);
               return true;
             }
+
 
             const geoHasKota = /\bKOTA\b/.test(gExact);
             const geoHasKab = /\b(KAB|KABUPATEN)\b/.test(gExact);
@@ -2450,6 +3534,7 @@
                 return true;
               }
             }
+
 
             if (window.turf) {
               const sameNameFeatures = districtsGeo.filter(feat => {
@@ -2473,33 +3558,40 @@
               }
             }
 
+
             featureToMp2.set(f, candidates[0]);
             return true;
           });
+
 
           match = f => featureToMp2.get(f) || null;
           if (!features.length) throw Error('Batas kabupaten/kota tidak ditemukan untuk ' + selectedProv);
           provinceExtent = L.geoJSON(pf).getBounds().extend(L.geoJSON(features).getBounds());
         }
 
+
         currentMatchFn = match;
         const g = groupSelect.value;
         const f = defs[g];
         const mi = metricSelect.selectedIndex;
 
+
         const grouped = groupRows(scope, isNational ? 'p' : 'd', g);
         const vals = new Map(grouped.map(x => [x.name, values(x.a, f)[mi]]));
         const nums = [...vals.values()].filter(Number.isFinite);
         const max = Math.max(0, ...nums) || 1;
-        const color = v => v == null ? (cssVar('--map-empty') || '#e2e8e7') : v / max > 0.66 ? '#007377' : v / max > 0.33 ? '#16AF98' : (cssVar('--map-low') || '#cbeee7');
+        const color = v => v == null ? (cssVar('--map-empty') || '#e2e8f0') : v / max > 0.66 ? '#007376' : v / max > 0.33 ? '#16AF97' : (cssVar('--map-low') || '#cceae8');
+
 
         currentValsMap = vals;
         currentColorFn = color;
 
+
         const matched = new Set();
         if (layer) layer.remove();
 
-        const borderDefault = cssVar('--map-border') || '#d6e6e4';
+
+        const borderDefault = cssVar('--map-border') || '#cbd5e1';
         layer = L.geoJSON(features, {
           style: feature => {
             const n = match(feature);
@@ -2536,12 +3628,14 @@
           }
         }).addTo(leafletMap);
 
+
         const extent = isNational ? 'NASIONAL' : 'PROV:' + selectedProv;
         const bounds = provinceExtent || layer.getBounds();
         if (force || extent !== lastExtent || !currentFitBounds) {
           fitMapTightly(bounds);
           lastExtent = extent;
         }
+
 
         const missing = [...vals.keys()].filter(n => !matched.has(n));
         $('mapLegend').innerHTML = '<span>0</span><i></i><span>' + esc(fmt(max)) + '</span><span>' + esc(tr.mapLegendSuffix) + '</span>';
@@ -2558,6 +3652,7 @@
         $('mapNote').textContent = tr.mapUnavailable(e.message);
       }
     }
+
 
     applyStaticTranslations();
     load();
