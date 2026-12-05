@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="id" class="is-loading">
 <head>
   <meta charset="utf-8">
@@ -233,10 +233,11 @@
       width: 44px;
       height: 44px;
       border: 4px solid var(--loader-track);
-      border-bottom-color: var(--loader-accent);
+      border-top-color: var(--loader-accent);
       border-radius: 50%;
       display: inline-block;
-      animation: rotation 0.9s linear infinite;
+      will-change: transform;
+      animation: rotation 0.85s linear infinite;
     }
 
 
@@ -613,65 +614,97 @@
     }
 
 
-    /* Mobile / Tablet Collapsible Header Drawer */
-    .mobile-header-drawer {
+    /* Mobile / Tablet Floating Popover Menu (mongrc Style) */
+    .header-menu-wrap {
+      position: relative;
       display: none;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      padding: 12px 16px 14px;
-      box-shadow: 0 12px 28px -8px rgba(2, 6, 23, 0.16);
+      align-items: center;
+      flex-shrink: 0;
     }
 
+    .mobile-header-drawer {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: max-content;
+      min-width: 224px;
+      max-width: calc(100vw - 24px);
+      z-index: 60;
+      background: var(--header-glass);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 20px 38px -10px rgba(15, 23, 42, 0.18), 0 6px 14px -4px rgba(15, 23, 42, 0.08);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.97);
+      transform-origin: top right;
+      transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0.18s ease;
+    }
 
     html.dark .mobile-header-drawer {
-      box-shadow: 0 16px 32px -8px rgba(2, 6, 23, 0.65);
+      background: rgba(15, 23, 42, 0.96);
+      border-color: var(--border-strong);
+      box-shadow: 0 22px 44px -10px rgba(2, 6, 23, 0.78), 0 0 0 1px rgba(6, 179, 188, 0.14);
     }
-
 
     .mobile-header-drawer.is-open {
-      display: block;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
     }
-
 
     .drawer-grid {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
-
 
     .drawer-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
+      gap: 18px;
+      padding: 5px 4px;
+      background: transparent;
+      border: none;
     }
-
 
     .drawer-row-label {
       font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
+      white-space: nowrap;
     }
 
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
 
     .drawer-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-
 
     .drawer-actions .nav-btn,
     .drawer-actions .refresh-btn {
       width: 100%;
-      min-height: 40px;
+      min-height: 36px;
+      justify-content: flex-start;
+      gap: 8px;
+      padding: 7px 14px;
       font-size: 12.5px;
+      white-space: nowrap;
+      border-radius: var(--radius-sm);
     }
 
 
@@ -1782,6 +1815,7 @@
       .header-actions {
         display: none;
       }
+      .header-menu-wrap,
       .hamburger-btn {
         display: inline-flex;
       }
@@ -1823,9 +1857,6 @@
       .page-shell {
         padding: 12px;
       }
-      .drawer-actions {
-        grid-template-columns: 1fr;
-      }
       .table-actions {
         flex: 1 1 100%;
       }
@@ -1847,7 +1878,9 @@
 
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
+      *:not(.loader):not(.refresh-svg),
+      *::before,
+      *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -1926,71 +1959,70 @@
       </div>
 
 
-      <!-- Mobile / Tablet Hamburger Toggle -->
-      <button id="headerMenuBtn" type="button" class="hamburger-btn" aria-expanded="false" aria-controls="headerDrawer" aria-label="Buka menu navigasi">
-        <svg class="icon-menu" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="4" y1="6" x2="20" y2="6"></line>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <line x1="4" y1="18" x2="20" y2="18"></line>
-        </svg>
-        <svg class="icon-close" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
+      <!-- Mobile / Tablet Hamburger Toggle & Floating Popover Menu -->
+      <div class="header-menu-wrap">
+        <button id="headerMenuBtn" type="button" class="hamburger-btn" aria-expanded="false" aria-controls="headerDrawer" aria-haspopup="true" aria-label="Buka menu navigasi">
+          <svg class="icon-menu" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+          <svg class="icon-close" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
 
+        <div id="headerDrawer" class="mobile-header-drawer" role="menu" aria-hidden="true">
+          <div class="drawer-grid">
+            <div class="drawer-row">
+              <span id="drawerLangLabel" class="drawer-row-label">Bahasa</span>
+              <button id="langToggleMobile" type="button" class="lang-toggle-btn" aria-label="Ganti bahasa ke English (EN)">
+                <span id="langFlagMobile" aria-hidden="true"></span>
+                <span id="langCodeMobile" class="lang-code-text"></span>
+              </button>
+            </div>
 
-    <!-- Mobile / Tablet Collapsible Header Menu -->
-    <div id="headerDrawer" class="mobile-header-drawer" aria-hidden="true">
-      <div class="drawer-grid">
-        <div class="drawer-row">
-          <span id="drawerLangLabel" class="drawer-row-label">Bahasa</span>
-          <button id="langToggleMobile" type="button" class="lang-toggle-btn" aria-label="Ganti bahasa ke English (EN)">
-            <span id="langFlagMobile" aria-hidden="true"></span>
-            <span id="langCodeMobile" class="lang-code-text"></span>
-          </button>
-        </div>
+            <div class="drawer-row">
+              <span id="drawerThemeLabel" class="drawer-row-label">Mode Tampilan</span>
+              <div class="theme-toggle-group" role="group" aria-label="Mode tampilan">
+                <button type="button" class="theme-toggle-btn" data-theme-target="light" title="Mode terang" aria-label="Mode terang">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                  </svg>
+                </button>
+                <button type="button" class="theme-toggle-btn" data-theme-target="dark" title="Mode gelap" aria-label="Mode gelap">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
 
+            <div class="drawer-divider" role="separator"></div>
 
-        <div class="drawer-row">
-          <span id="drawerThemeLabel" class="drawer-row-label">Mode Tampilan</span>
-          <div class="theme-toggle-group" role="group" aria-label="Mode tampilan">
-            <button type="button" class="theme-toggle-btn" data-theme-target="light" title="Mode terang" aria-label="Mode terang">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="4"></circle>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-              </svg>
-            </button>
-            <button type="button" class="theme-toggle-btn" data-theme-target="dark" title="Mode gelap" aria-label="Mode gelap">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-              </svg>
-            </button>
+            <div class="drawer-actions">
+              <button id="downloadMobile" type="button" class="nav-btn" role="menuitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="downloadLabelMobile">Download XLSX</span>
+              </button>
+
+              <button id="refreshMobile" type="button" class="refresh-btn" role="menuitem">
+                <svg class="refresh-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+                <span id="refreshLabelMobile">Muat ulang data</span>
+              </button>
+            </div>
           </div>
-        </div>
-
-
-        <div class="drawer-actions">
-          <button id="downloadMobile" type="button" class="nav-btn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span id="downloadLabelMobile">Download XLSX</span>
-          </button>
-
-
-          <button id="refreshMobile" type="button" class="refresh-btn">
-            <svg class="refresh-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-              <path d="M3 3v5h5"></path>
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
-              <path d="M16 16h5v5"></path>
-            </svg>
-            <span id="refreshLabelMobile">Muat ulang data</span>
-          </button>
         </div>
       </div>
     </div>
